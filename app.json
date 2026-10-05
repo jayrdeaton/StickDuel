@@ -1,0 +1,63 @@
+{
+  "expo": {
+    "name": "ArcheryDuel",
+    "slug": "ArcheryDuel",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "scheme": "archeryduel",
+    "icon": "./assets/images/dark-icon.png",
+    "platforms": [
+      "ios",
+      "android",
+      "web"
+    ],
+    "ios": {
+      "supportsTablet": true,
+      "icon": {
+        "dark": "./assets/images/dark-icon.png",
+        "light": "./assets/images/light-icon.png"
+      },
+      "bundleIdentifier": "com.jayrdeaton.ArcheryDuel",
+      "entitlements": {
+        "com.apple.security.application-groups": ["group.com.infinitetoken.tastic"]
+      }
+    },
+    "android": {
+      "adaptiveIcon": {
+        "backgroundColor": "#0F0F0F",
+        "foregroundImage": "./assets/images/splash-icon.png"
+      },
+      "predictiveBackGestureEnabled": false,
+      "package": "com.jayrdeaton.ArcheryDuel"
+    },
+    "web": {
+      "bundler": "metro",
+      "output": "static",
+      "favicon": "./assets/images/light-icon.png"
+    },
+    "plugins": [
+      "expo-router",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/images/splash-icon.png",
+          "imageWidth": 200,
+          "backgroundColor": "#F0F0F0",
+          "dark": {
+            "image": "./assets/images/splash-icon.png",
+            "backgroundColor": "#0F0F0F"
+          }
+        }
+      ],
+      "expo-status-bar",
+      "@tastic/edge-guard"
+    ],
+    "runtimeVersion": {
+      "policy": "fingerprint"
+    },
+    "extra": {
+      "router": {}
+    },
+    "owner": "jayrdeaton"
+  }
+}
