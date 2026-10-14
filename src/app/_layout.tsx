@@ -24,7 +24,7 @@ SplashScreen.preventAutoHideAsync().catch(() => {})
 const AMBER = '#f5a623'
 
 // Sits below GameSettingsProvider/ProfilesProvider (needs their hooks) and above everything that
-// reads them — index.tsx/loadout.tsx read settings/profiles immediately on mount, so without this
+// reads them - index.tsx/loadout.tsx read settings/profiles immediately on mount, so without this
 // they'd briefly render on defaults/an empty roster before popping to the real persisted values a
 // moment after the splash lifts.
 function GatedApp({ children }: { children: ReactNode }) {

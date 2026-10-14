@@ -18,7 +18,7 @@ if (typeof process !== 'undefined' && process && process.on) {
 
 // SkiaGate.web.tsx imports this exact subpath directly
 // (`@shopify/react-native-skia/lib/module/web`) to get `WithSkiaWeb`, which
-// bootstraps CanvasKit/WASM before rendering — nothing this app's current
+// bootstraps CanvasKit/WASM before rendering - nothing this app's current
 // test suite reaches (a console.warn planted in the real, installed
 // lib/module/web/index.js confirmed it never fires while running the full
 // suite), but registering it now stops it from silently starting to load

@@ -19,7 +19,7 @@ describe('resolveShot', () => {
 
     // Pulling straight back (negative x, sign=-1 in computeAimVector) sends the arrow
     // toward +x. With zero gravity and pull.y=0 the flight height never changes from
-    // the bow-hand origin — a scale-independent way to assert a torso hit without
+    // the bow-hand origin - a scale-independent way to assert a torso hit without
     // knowing computeAimVector's exact power curve.
     const pull = { x: -flatConfig.maxPullDistance, y: 0 }
 

@@ -56,7 +56,7 @@ export default function ArenaCanvas({ width, height, config, shooter, target, gh
 
   const pan = useMemo(
     () =>
-      // translationX/Y are RNGH's own cumulative delta-from-gesture-start — no need to
+      // translationX/Y are RNGH's own cumulative delta-from-gesture-start - no need to
       // track a start point ourselves (and no gesture-internal mutable state at all).
       Gesture.Pan()
         .enabled(aimingEnabled)
@@ -84,7 +84,7 @@ export default function ArenaCanvas({ width, height, config, shooter, target, gh
           {livePull && (
             // Fire-threshold dead zone: dragging inside this ring relaxes into a ghost
             // instead of firing (per the design plan's "should the threshold be visible"
-            // question — visible beats invisible/felt-out for a mechanic this important).
+            // question - visible beats invisible/felt-out for a mechanic this important).
             <Circle cx={bowOriginScreen.x} cy={bowOriginScreen.y} r={config.fireThresholdDistance * scale} style='stroke' strokeWidth={1.5} color='rgba(255,255,255,0.4)'>
               <DashPathEffect intervals={[4, 4]} />
             </Circle>

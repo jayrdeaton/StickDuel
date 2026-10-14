@@ -129,7 +129,7 @@ const matchSlice = createSlice({
       }
 
       // Defers the actual turn handoff (facing flip, new TurnState, phase -> 'turn-start') to
-      // endHandoff — this just gates on the incoming player confirming they're ready, so the same
+      // endHandoff - this just gates on the incoming player confirming they're ready, so the same
       // shared screen isn't showing the next shot being lined up while the phone is still mid-pass.
       state.phase = 'handoff'
     },

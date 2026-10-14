@@ -10,7 +10,7 @@ interface HandoffScreenProps {
 }
 
 // Shown between turns so the same shared screen isn't showing the next shot lining up while the
-// phone is still being physically handed from one archer to the other — matches HexFleet's
+// phone is still being physically handed from one archer to the other - matches HexFleet's
 // identically-shaped HandoffScreen (the fleet's other turn-based, pass-and-play precedent).
 export default function HandoffScreen({ nextPlayer, onReady }: HandoffScreenProps) {
   const vibe = useVibration()
@@ -23,7 +23,7 @@ export default function HandoffScreen({ nextPlayer, onReady }: HandoffScreenProp
         </View>
         <Text style={styles.title}>Pass the phone</Text>
         <Text style={[styles.name, { color: nextPlayer.color }]}>{PLAYER_LABEL[nextPlayer.id]}&apos;s turn</Text>
-        <Text style={styles.sub}>Aim in secret — your opponent shouldn&apos;t see</Text>
+        <Text style={styles.sub}>Aim in secret: your opponent shouldn&apos;t see</Text>
         <Pressable
           style={[styles.btn, { backgroundColor: nextPlayer.color }]}
           onPress={() => {

@@ -29,7 +29,7 @@ export default function AchievementsScreen() {
         <StatRow label='Duels Played' value={String(viewStats.matches.played)} />
         <StatRow label='Duels Won' value={String(viewStats.matches.p1Wins + viewStats.matches.p2Wins)} />
         <StatRow label='Best Win Streak' value={String(viewStats.winStreak.bestWinStreak)} />
-        <StatRow label='Fastest Win' value={viewStats.bestTurnsToWin !== null ? `${viewStats.bestTurnsToWin} turn${viewStats.bestTurnsToWin === 1 ? '' : 's'}` : '—'} />
+        <StatRow label='Fastest Win' value={viewStats.bestTurnsToWin !== null ? `${viewStats.bestTurnsToWin} turn${viewStats.bestTurnsToWin === 1 ? '' : 's'}` : '-'} />
       </StatSection>
 
       <StatSection label='Shots Landed'>

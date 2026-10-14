@@ -10,7 +10,7 @@ import { safeBack } from '@/utils/navigation'
 
 // A real routed screen, reached from the loadout's per-seat "Manage" option. expo-router's web
 // renderer keeps a popped screen mounted-but-hidden instead of unmounting it, so ProfilesManager's
-// own unmount-flush fallback never fires here on back — this ref + explicit commitPendingEdit()
+// own unmount-flush fallback never fires here on back - this ref + explicit commitPendingEdit()
 // call is the documented escape hatch (mirrors BoxHockey/HexFleet's identically-shaped screen).
 export default function ProfilesScreen() {
   const { dark } = useAutoPaperTheme()

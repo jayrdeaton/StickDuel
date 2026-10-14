@@ -27,8 +27,8 @@ const OUTCOME_MESSAGE: Record<ShotOutcome, { title: string; level: 'success' | '
   miss: { title: 'Miss', level: 'info' },
   'hit-head': { title: 'Headshot!', level: 'success' },
   'hit-torso': { title: 'Bullseye!', level: 'success' },
-  'hit-arm': { title: 'Arm hit — draw power reduced', level: 'warning' },
-  'hit-leg': { title: 'Leg hit — movement costs more', level: 'warning' },
+  'hit-arm': { title: 'Arm hit: draw power reduced', level: 'warning' },
+  'hit-leg': { title: 'Leg hit: movement costs more', level: 'warning' },
   'hit-foot-pin': { title: 'Pinned! No more movement', level: 'error' }
 }
 

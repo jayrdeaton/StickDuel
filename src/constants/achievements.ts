@@ -19,7 +19,7 @@ export interface ShotTally {
 export const DEFAULT_SEAT_RECORD: SeatRecord = { played: 0, p1Wins: 0, p2Wins: 0 }
 export const DEFAULT_SHOT_TALLY: ShotTally = { fired: 0, head: 0, torso: 0, arm: 0, leg: 0, pin: 0 }
 
-// Self-referential so `profiles` can hold one full ArcheryStats-shaped bucket per linked profile —
+// Self-referential so `profiles` can hold one full ArcheryStats-shaped bucket per linked profile -
 // @tastic/achievements' `profileViews` option expects exactly `Record<string, TStats>`, so a
 // profile's own bucket has the same shape as the device-wide totals (its own `profiles` left
 // empty; we never nest more than one level deep in practice). Mirrors HexFleet's HexFleetStats.
@@ -41,7 +41,7 @@ export const DEFAULT_ARCHERY_STATS: ArcheryStats = {
   profiles: {}
 }
 
-// A modest starting catalog — expandable, not meant to be exhaustive.
+// A modest starting catalog - expandable, not meant to be exhaustive.
 export const ACHIEVEMENT_CATALOG: AchievementDefinition<ArcheryStats>[] = [
   {
     id: 'first_duel',

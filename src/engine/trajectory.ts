@@ -41,7 +41,7 @@ export function computeLaunch(pull: Vector2, config: MatchConfig, armHit: boolea
   return { velocity: { x: vx, y: vy }, power, angleDeg: Math.atan2(-vy, vx) * (180 / Math.PI) }
 }
 
-/** Pure closed-form parabola sampler — no hit testing, used for live/ghost previews. */
+/** Pure closed-form parabola sampler - no hit testing, used for live/ghost previews. */
 export function sampleTrajectory(origin: Vector2, velocity: Vector2, config: MatchConfig, dtMs: number, maxSamples: number): Vector2[] {
   const dt = dtMs / 1000
   const points: Vector2[] = [{ ...origin }]

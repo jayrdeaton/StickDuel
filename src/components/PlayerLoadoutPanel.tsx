@@ -20,7 +20,7 @@ interface PlayerLoadoutPanelProps {
 
 // One panel per seat: a profile switcher (tap to link a saved @tastic/profile or create one) and a
 // color picker, side by side. Deliberately minimal compared to HexFleet/BoxHockey/LightCycles'
-// equivalents — no AI/faction slot, no key-scheme picker, no CPU difficulty — ArcheryDuel is a
+// equivalents - no AI/faction slot, no key-scheme picker, no CPU difficulty - ArcheryDuel is a
 // strictly 2-seat, human-only, pass-and-play game with no per-app loadout concept beyond identity
 // and color. Since there are only ever 2 seats, `takenId`/`takenValue` (single-id) are sufficient to
 // keep both seats from landing on the same profile/color, unlike HexFleet's up-to-4-seat case which

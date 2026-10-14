@@ -43,7 +43,7 @@ export default function RecapScreen() {
       <ScrollView style={styles.log} contentContainerStyle={styles.logContent}>
         {shotLog.map((shot, i) => (
           <Text key={i} style={styles.logLine}>
-            <Text style={[styles.logPlayer, { color: players[shot.playerId].color }]}>{PLAYER_LABEL[shot.playerId]}</Text> {OUTCOME_LABEL[shot.outcome]} {shot.outcome !== 'miss' ? PLAYER_LABEL[shot.playerId === 'p1' ? 'p2' : 'p1'] : ''} — turn {shot.turnNumber}
+            <Text style={[styles.logPlayer, { color: players[shot.playerId].color }]}>{PLAYER_LABEL[shot.playerId]}</Text> {OUTCOME_LABEL[shot.outcome]} {shot.outcome !== 'miss' ? PLAYER_LABEL[shot.playerId === 'p1' ? 'p2' : 'p1'] : ''}: turn {shot.turnNumber}
           </Text>
         ))}
       </ScrollView>

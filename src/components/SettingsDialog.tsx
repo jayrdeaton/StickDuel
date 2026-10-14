@@ -9,7 +9,7 @@ export interface SettingsDialogProps {
   onDismiss: () => void
 }
 
-// Thin adapter over @tastic/hud's shared settings shell — sound is hidden since ArcheryDuel has no
+// Thin adapter over @tastic/hud's shared settings shell - sound is hidden since ArcheryDuel has no
 // audio system, only haptics, and lockOrientation is omitted since the app is portrait-only with
 // nothing to toggle. deferBottomEdgeGestures is the one ArcheryDuel-specific setting (backs
 // @tastic/edge-guard).

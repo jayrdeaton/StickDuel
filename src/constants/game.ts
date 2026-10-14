@@ -1,6 +1,6 @@
 import { MatchConfig, PlayerId } from '@/types'
 
-// Seed values only now — a player's actual color/profile link is chosen at loadout and carried
+// Seed values only now - a player's actual color/profile link is chosen at loadout and carried
 // through MatchConfig.playerColors/playerProfileIds onto each PlayerState (matchSetup.ts). Kept
 // here as DEFAULT_MATCH_CONFIG's seed and loadout.tsx's initial picker state before a profile/guest
 // choice overrides it.

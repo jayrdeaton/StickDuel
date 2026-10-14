@@ -18,7 +18,7 @@ import { safeBack } from '@/utils/navigation'
 
 const STEP_BUDGETS = [3, 5, 7] as const
 // A guest seat (no linked profile) still keeps its own color across restarts, same as BoxHockey/
-// LightCycles — separate from PROFILES_STORAGE_KEY since it's a loadout-only, per-seat convenience,
+// LightCycles - separate from PROFILES_STORAGE_KEY since it's a loadout-only, per-seat convenience,
 // not identity data.
 const GUEST_COLORS_KEY = 'archeryduel.guestColors'
 
@@ -74,14 +74,14 @@ export default function LoadoutScreen() {
   function handleProfileSelect(seat: PlayerId, profile: Profile | null) {
     selectProfile(seat, profile?.id ?? null)
     setProfileIds((prev) => ({ ...prev, [seat]: profile?.id ?? null }))
-    // A saved profile's own color always wins when it's selected — a simpler rule than tracking
+    // A saved profile's own color always wins when it's selected - a simpler rule than tracking
     // whether a color was a manual per-match override vs. profile-driven (see plan decision).
     if (profile) setColors((prev) => ({ ...prev, [seat]: profile.color }))
   }
 
   function handleColorChange(seat: PlayerId, hex: string) {
     setColors((prev) => ({ ...prev, [seat]: hex }))
-    // Only a guest seat's color is a standalone, persisted preference — a profile-linked seat's
+    // Only a guest seat's color is a standalone, persisted preference - a profile-linked seat's
     // color lives on the profile itself (edited via the Profiles screen), not here.
     if (profileIds[seat]) return
     loadGuestColors().then((existing) => AsyncStorage.setItem(GUEST_COLORS_KEY, JSON.stringify({ ...existing, [seat]: hex })))

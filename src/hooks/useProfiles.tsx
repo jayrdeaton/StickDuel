@@ -6,7 +6,7 @@ import { PlayerId } from '@/types'
 import { markReady } from '@/utils/splashGate'
 
 // Shared with every other @tastic-family game on this device (LightCycles, BoxHockey, ...) via an
-// iOS App Group — a profile created here shows up there too, and vice versa.
+// iOS App Group - a profile created here shows up there too, and vice versa.
 const SHARED_GROUP_ID = 'group.com.infinitetoken.tastic'
 const PROFILES_STORAGE_KEY = 'archeryduel.profiles'
 // Per-seat "last used profile" is a local, this-device-only convenience (not identity data), so it

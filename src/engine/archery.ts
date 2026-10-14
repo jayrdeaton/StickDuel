@@ -40,7 +40,7 @@ export function classifyHit(zone: HitZoneName, impactAngleDeg: number, config: M
  * hit zones every ~16ms of flight (via @tastic/physics's circle collision
  * tests, treating the arrow tip as a small moving circle), and returns the
  * resulting ShotRecord plus the target's post-hit state. No React/Redux
- * here — resolveShot is unit-testable on its own.
+ * here - resolveShot is unit-testable on its own.
  */
 export function resolveShot({ shooter, target, pull, turnNumber, config }: ResolveShotInput): ResolvedShot {
   const launch = computeLaunch(pull, config, shooter.armHit, shooter.isDucking)

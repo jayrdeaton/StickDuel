@@ -63,7 +63,7 @@ export function GameStatsProvider({ children }: { children: ReactNode }) {
         profiles: { ...prev.profiles }
       }
 
-      // Only seats holding a real linked profile get profile-scoped credit — a guest seat only
+      // Only seats holding a real linked profile get profile-scoped credit - a guest seat only
       // ever contributes to the device-wide totals above.
       for (const seat of ['p1', 'p2'] as const) {
         const profileId = players[seat].profileId
