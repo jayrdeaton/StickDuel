@@ -79,3 +79,7 @@ src/
 ## CI
 
 `.github/workflows/ci.yml` now uses the shared reusable workflow (`infinitetoken/Workflows/.github/workflows/npm-ci.yml@v1`, defaults to `npm run verify`) - previously hand-rolled (`npm ci && npm run ci`). The `ci` npm script was renamed to `verify` and its scope narrowed to match the fleet standard (see Tooling above). `.github/workflows/deploy.yml` is separate and unrelated (tag-triggered Vercel web deploy) - left untouched.
+
+## Xcode 26 image pin (remove on Expo SDK 58)
+
+`eas.json` pins the `preview` and `production` iOS builds to `macos-tahoe-26.5-xcode-26.6` (set fleet-wide 2026-10-14). An app linked against the iOS 27 SDK aborts at launch on iOS 27 ("UIScene life cycle is required for apps built with this SDK") unless it adopts the UIScene life cycle, which SDK 57's native template doesn't do and SDK 58's does. A build made with Xcode 26 runs fine on iOS 27. **When this app moves to Expo SDK 58, remove both `ios.image` pins and this section**, so builds go back to EAS's default image for the SDK. Local builds (`expo run:ios`, the `development` profile) ignore the pin and use this Mac's Xcode 27, so until then they crash at launch on an iOS 27 device or simulator.
