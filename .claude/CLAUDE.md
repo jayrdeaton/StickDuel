@@ -76,6 +76,13 @@ src/
   __mocks__/    - manual Jest mocks for native/Expo modules
 ```
 
+### Persistence
+
+Two mechanisms, split by what they hold:
+
+- **Redux + redux-persist** for the theme and feedback-press settings: `theme` (`createThemeReducer`, seeded with the app's dark cold-boot theme), `haptic` (`hapticReducer`) and `sound` (`appSoundReducer`, dev-muted) are the `whitelist` in `src/redux/store.ts`. `src/app/_layout.tsx`'s `ThemeBridge` (same shape as Solitaire's `components/ThemeBridge.tsx`) and `FeedbackBridge` (same shape as LightCycles' `components/Providers.tsx`) read them and dispatch `themeActions`/`hapticActions`/`soundActions.initialize` on change; a `PersistGate` just inside `ReduxProvider` holds rendering until rehydrated. This is what makes the Settings dialog's Appearance picker and Vibrate toggle survive a relaunch (both used to be hardcoded `initialValue`s with no `onChange`, so they reset every launch). Added 2026-10-14. No `sound` sources are passed, since Sound is hidden (`hideSound`).
+- **AsyncStorage-backed context providers** (`hooks/useGameSettings`, `useProfiles`, `useGameStats`) for everything else. `match` is per-match state and deliberately not persisted.
+
 ## CI
 
 `.github/workflows/ci.yml` now uses the shared reusable workflow (`infinitetoken/Workflows/.github/workflows/npm-ci.yml@v1`, defaults to `npm run verify`) - previously hand-rolled (`npm ci && npm run ci`). The `ci` npm script was renamed to `verify` and its scope narrowed to match the fleet standard (see Tooling above). `.github/workflows/deploy.yml` is separate and unrelated (tag-triggered Vercel web deploy) - left untouched.

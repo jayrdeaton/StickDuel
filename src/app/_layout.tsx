@@ -1,27 +1,28 @@
 import 'react-native-reanimated'
 
-import { Provider as AutoPaperProvider } from '@rific/auto-paper'
-import { FeedbackPressProvider } from '@rific/feedback-press'
+import { Provider as AutoPaperProvider, themeActions, type ThemeSettings, useThemeBridgeProps } from '@rific/auto-paper'
+import { FeedbackPressProvider, hapticActions, type HapticSettings, soundActions, type SoundSettings, useFeedbackBridgeProps } from '@rific/feedback-press'
 import { Toaster, ToastProvider, useToast } from '@rific/toaster'
 import { useEdgeGestureGuard } from '@tastic/edge-guard'
 import { UpdateDialog } from '@tastic/hud'
+import Constants from 'expo-constants'
 import { Stack } from 'expo-router'
+import Head from 'expo-router/head'
 import * as SplashScreen from 'expo-splash-screen'
-import { ReactNode } from 'react'
+import { ReactNode, useCallback } from 'react'
 import { GestureHandlerRootView } from 'react-native-gesture-handler'
 import * as RNPaper from 'react-native-paper'
 import { SafeAreaProvider } from 'react-native-safe-area-context'
-import { Provider as ReduxProvider } from 'react-redux'
+import { Provider as ReduxProvider, shallowEqual, useDispatch, useSelector } from 'react-redux'
+import { PersistGate } from 'redux-persist/integration/react'
 
 import { GameSettingsProvider, useGameSettings } from '@/hooks/useGameSettings'
 import { GameStatsProvider } from '@/hooks/useGameStats'
 import { ProfilesProvider, useProfiles } from '@/hooks/useProfiles'
-import { store } from '@/redux/store'
+import { persistor, type RootState, store } from '@/redux/store'
 import { Gate, markReady } from '@/utils/splashGate'
 
 SplashScreen.preventAutoHideAsync().catch(() => {})
-
-const AMBER = '#f5a623'
 
 // Sits below GameSettingsProvider/ProfilesProvider (needs their hooks) and above everything that
 // reads them - index.tsx/loadout.tsx read settings/profiles immediately on mount, so without this
@@ -41,6 +42,40 @@ function GatedApp({ children }: { children: ReactNode }) {
   )
 }
 
+// auto-paper's Provider, bridged to the store's `theme` slice the same way the fleet's other games do
+// it (see Solitaire's components/ThemeBridge.tsx): settings come from Redux (already rehydrated under
+// PersistGate) and every change auto-paper makes (the Settings dialog's Appearance picker) is
+// dispatched back, so it survives a relaunch. The 'theme' splash gate opens once auto-paper reports
+// it has painted.
+function ThemeBridge({ children }: { children: ReactNode }) {
+  const settings = useSelector((state: RootState) => state.theme, shallowEqual)
+  const dispatch = useDispatch()
+  const onChange = useCallback((next: ThemeSettings) => dispatch(themeActions.initialize(next)), [dispatch])
+  const onReady = useCallback(() => markReady('theme'), [])
+  const bridgeProps = useThemeBridgeProps({ initialValue: settings, onChange, onReady })
+  return <AutoPaperProvider {...bridgeProps}>{children}</AutoPaperProvider>
+}
+
+// Redux-backed haptic/sound settings, dispatching through @rific/feedback-press's own
+// hapticActions/soundActions - same shape as every other game's FeedbackBridge (see LightCycles'
+// components/Providers.tsx), so the Settings dialog's Vibrate toggle survives a relaunch. No `sound`
+// sources: Sound is hidden here (hideSound on BaseSettingsDialog), so there's nothing to play.
+function FeedbackBridge({ children }: { children: ReactNode }) {
+  const haptic = useSelector((state: RootState) => state.haptic)
+  const sound = useSelector((state: RootState) => state.sound)
+  const dispatch = useDispatch()
+  const onChange = useCallback((next: HapticSettings) => dispatch(hapticActions.initialize(next)), [dispatch])
+  const onSoundChange = useCallback((next: SoundSettings) => dispatch(soundActions.initialize(next)), [dispatch])
+
+  const bridgeProps = useFeedbackBridgeProps({ initialValue: haptic, onChange, soundInitialValue: sound, onSoundChange })
+
+  return (
+    <FeedbackPressProvider {...bridgeProps} paper={RNPaper}>
+      {children}
+    </FeedbackPressProvider>
+  )
+}
+
 // Manual-only update surface: this app deliberately never auto-prompts on foreground (autoPrompt
 // false), only via BaseSettingsDialog's own "Check for Updates" button (see SettingsDialog.tsx) -
 // UpdateDialog still needs mounting once so its internal useUpdater() instance stays live for that
@@ -54,25 +89,33 @@ function UpdaterHost() {
 export default function RootLayout() {
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
+      {/* The web tab title, ahead of every gate so the static export's HTML has it too */}
+      <Head>
+        <title>{Constants.expoConfig?.name}</title>
+      </Head>
       <SafeAreaProvider>
         <ReduxProvider store={store}>
-          <AutoPaperProvider initialValue={{ color: AMBER, appearance: 'dark' }} onReady={() => markReady('theme')}>
-            <FeedbackPressProvider initialValue={{ vibrate: true }} paper={RNPaper}>
-              <GameSettingsProvider>
-                <ProfilesProvider>
-                  <GameStatsProvider>
-                    <GatedApp>
-                      <ToastProvider>
-                        <Stack screenOptions={{ headerShown: false }} />
-                        <Toaster position='top' duration={3500} limit={2} />
-                        <UpdaterHost />
-                      </ToastProvider>
-                    </GatedApp>
-                  </GameStatsProvider>
-                </ProfilesProvider>
-              </GameSettingsProvider>
-            </FeedbackPressProvider>
-          </AutoPaperProvider>
+          {/* Holds rendering until the store has rehydrated, so ThemeBridge/FeedbackBridge's first render
+          already carries the saved Appearance and Vibrate settings */}
+          <PersistGate persistor={persistor}>
+            <ThemeBridge>
+              <FeedbackBridge>
+                <GameSettingsProvider>
+                  <ProfilesProvider>
+                    <GameStatsProvider>
+                      <GatedApp>
+                        <ToastProvider>
+                          <Stack screenOptions={{ headerShown: false }} />
+                          <Toaster position='top' duration={3500} limit={2} />
+                          <UpdaterHost />
+                        </ToastProvider>
+                      </GatedApp>
+                    </GameStatsProvider>
+                  </ProfilesProvider>
+                </GameSettingsProvider>
+              </FeedbackBridge>
+            </ThemeBridge>
+          </PersistGate>
         </ReduxProvider>
       </SafeAreaProvider>
     </GestureHandlerRootView>
