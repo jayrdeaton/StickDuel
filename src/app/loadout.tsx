@@ -2,7 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage'
 import { useAutoPaperTheme } from '@rific/auto-paper'
 import { IconButton, useVibration } from '@rific/feedback-press'
 import { usePopoverHost } from '@tastic/hud'
-import { Profile } from '@tastic/profile'
+import { avoidSeatColorClash, Profile } from '@tastic/profile'
 import { useRouter } from 'expo-router'
 import { useEffect, useState } from 'react'
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native'
@@ -87,9 +87,14 @@ export default function LoadoutScreen() {
     loadGuestColors().then((existing) => AsyncStorage.setItem(GUEST_COLORS_KEY, JSON.stringify({ ...existing, [seat]: hex })))
   }
 
+  // Each seat resolves its color on its own (a profile's saved color, a guest's remembered one), so
+  // two profiles saved with the same color would give both archers that color: seat 2 steps aside.
+  // Display and match only; `colors` itself keeps what each seat picked.
+  const seatColors: Record<PlayerId, string> = { p1: colors.p1, p2: avoidSeatColorClash(colors.p1, colors.p2, [DEFAULT_PLAYER_COLOR.p1, DEFAULT_PLAYER_COLOR.p2]) }
+
   function startDuel() {
     vibe.medium()
-    dispatch(startMatch({ baseStepBudget, playerColors: colors, playerProfileIds: profileIds }))
+    dispatch(startMatch({ baseStepBudget, playerColors: seatColors, playerProfileIds: profileIds }))
     router.push('/game')
   }
 
@@ -105,7 +110,7 @@ export default function LoadoutScreen() {
         <Text style={styles.sectionLabel}>Archers</Text>
         <View style={styles.panelRow}>
           {(['p1', 'p2'] as const).map((seat) => (
-            <PlayerLoadoutPanel key={seat} idPrefix={seat} seatLabel={PLAYER_LABEL[seat]} host={host} profiles={profiles} selectedProfileId={profileIds[seat]} takenProfileId={profileIds[seat === 'p1' ? 'p2' : 'p1']} onProfileSelect={(profile) => handleProfileSelect(seat, profile)} color={colors[seat]} onColorChange={(hex) => handleColorChange(seat, hex)} takenColor={colors[seat === 'p1' ? 'p2' : 'p1']} dark={theme.dark} />
+            <PlayerLoadoutPanel key={seat} idPrefix={seat} seatLabel={PLAYER_LABEL[seat]} host={host} profiles={profiles} selectedProfileId={profileIds[seat]} takenProfileId={profileIds[seat === 'p1' ? 'p2' : 'p1']} onProfileSelect={(profile) => handleProfileSelect(seat, profile)} color={seatColors[seat]} onColorChange={(hex) => handleColorChange(seat, hex)} takenColor={seatColors[seat === 'p1' ? 'p2' : 'p1']} dark={theme.dark} />
           ))}
         </View>
 

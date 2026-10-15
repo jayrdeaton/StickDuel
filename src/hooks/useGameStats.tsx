@@ -4,6 +4,8 @@ import { createContext, ReactNode, useContext } from 'react'
 
 import type { ArcheryStats, ShotTally } from '@/constants/achievements'
 import { ACHIEVEMENT_CATALOG, DEFAULT_ARCHERY_STATS } from '@/constants/achievements'
+import { achievementsActions } from '@/redux/achievementsSlice'
+import type { RootState } from '@/redux/store'
 import { PlayerId, PlayerState, ShotRecord } from '@/types'
 
 interface RecordMatchInput {
@@ -16,7 +18,6 @@ interface RecordMatchInput {
 interface GameStatsContextValue {
   stats: ArcheryStats
   unlockedAchievements: UnlockedAchievementsState
-  loaded: boolean
   recordMatch: (input: RecordMatchInput) => void
   resetAll: () => void
   removeProfileStats: (profileId: string) => void
@@ -39,10 +40,10 @@ function tallyShots(shots: ShotRecord[], base: ShotTally): ShotTally {
 }
 
 export function GameStatsProvider({ children }: { children: ReactNode }) {
-  const { stats, unlockedAchievements, loaded, recordOutcome, resetAll, removeProfile } = useAchievements<ArcheryStats>({
-    namespace: 'archeryduel',
+  const { stats, unlockedAchievements, recordOutcome, resetAll, removeProfile } = useAchievements<ArcheryStats, RootState>({
     catalog: ACHIEVEMENT_CATALOG,
-    defaultStats: DEFAULT_ARCHERY_STATS,
+    select: (state) => state.achievements,
+    actions: achievementsActions,
     profileViews: (s) => s.profiles
   })
 
@@ -90,7 +91,7 @@ export function GameStatsProvider({ children }: { children: ReactNode }) {
     })
   }
 
-  return <GameStatsContext.Provider value={{ stats, unlockedAchievements, loaded, recordMatch, resetAll, removeProfileStats: removeProfile }}>{children}</GameStatsContext.Provider>
+  return <GameStatsContext.Provider value={{ stats, unlockedAchievements, recordMatch, resetAll, removeProfileStats: removeProfile }}>{children}</GameStatsContext.Provider>
 }
 
 export function useGameStats() {

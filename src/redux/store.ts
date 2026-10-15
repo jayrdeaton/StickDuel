@@ -4,6 +4,7 @@ import { createThemeReducer } from '@rific/auto-paper'
 import { defaultSoundSettings, hapticReducer, soundReducer, type SoundSettings } from '@rific/feedback-press'
 import { persistReducer, persistStore } from 'redux-persist'
 
+import achievementsReducer from './achievementsSlice'
 import matchReducer from './matchSlice'
 
 const AMBER = '#f5a623'
@@ -22,7 +23,8 @@ const rootReducer = combineReducers({
   // changes it from there.
   theme: createThemeReducer({ appearance: 'dark', color: AMBER }),
   haptic: hapticReducer,
-  sound: appSoundReducer
+  sound: appSoundReducer,
+  achievements: achievementsReducer
 })
 
 export const persistConfig = {
@@ -39,8 +41,9 @@ export const persistConfig = {
   timeout: 0,
   // Only the theme and feedback-press settings persist through Redux (read back by _layout.tsx's
   // ThemeBridge/FeedbackBridge). `match` is per-match state that must never survive a relaunch.
-  // Settings, profiles and stats persist through their own AsyncStorage-backed providers (see hooks/).
-  whitelist: ['theme', 'haptic', 'sound']
+  // Stats and achievements persist here too (redux/achievementsSlice.ts); settings and profiles
+  // persist through their own AsyncStorage-backed providers (see hooks/).
+  whitelist: ['theme', 'haptic', 'sound', 'achievements']
 }
 
 const persistedReducer = persistReducer(persistConfig, rootReducer)

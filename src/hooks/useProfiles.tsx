@@ -1,5 +1,5 @@
 import AsyncStorage from '@react-native-async-storage/async-storage'
-import { isSharedProfileStoreAvailable, loadSharedProfiles, Profile, saveSharedProfiles } from '@tastic/profile'
+import { isSharedProfileStoreAvailable, Profile, readSharedProfiles, saveSharedProfiles } from '@tastic/profile'
 import { createContext, ReactNode, useContext, useEffect, useState } from 'react'
 
 import { PlayerId } from '@/types'
@@ -29,15 +29,24 @@ interface ProfilesContextValue {
 
 const ProfilesContext = createContext<ProfilesContextValue | null>(null)
 
+// True once this launch's shared-roster read failed (readSharedProfiles returned null). The roster
+// then starts empty and nothing is written to the shared store: saving this app's empty or partial
+// roster over it would delete every Tastic game's profiles. The next launch reads it again.
+let sharedRosterUnreadable = false
+
 async function loadProfiles(): Promise<Profile[]> {
-  if (isSharedProfileStoreAvailable) return loadSharedProfiles(SHARED_GROUP_ID)
+  if (isSharedProfileStoreAvailable) {
+    const shared = await readSharedProfiles(SHARED_GROUP_ID)
+    sharedRosterUnreadable = shared === null
+    return shared ?? []
+  }
   const raw = await AsyncStorage.getItem(PROFILES_STORAGE_KEY)
   return raw ? JSON.parse(raw) : []
 }
 
 async function persistProfiles(profiles: Profile[]): Promise<void> {
   if (isSharedProfileStoreAvailable) {
-    await saveSharedProfiles(SHARED_GROUP_ID, profiles)
+    if (!sharedRosterUnreadable) await saveSharedProfiles(SHARED_GROUP_ID, profiles)
   } else {
     await AsyncStorage.setItem(PROFILES_STORAGE_KEY, JSON.stringify(profiles))
   }
