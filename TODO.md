@@ -1,0 +1,6 @@
+# TODO
+
+Found during the 2026-10-15 fleet review. Line numbers are as of that date.
+
+1. **A failed profile read can wipe every Tastic game's profiles.** `loadProfiles` in `src/hooks/useProfiles.tsx:32-36` reads the shared App Group roster with `loadSharedProfiles`, which returns `[]` for a failed read as well as for an empty roster. The roster then starts empty (`setProfiles`, lines 52-54), and the next profile create calls `saveSharedProfiles` with only the new profile (line 40), deleting every other profile from the shared store for every app in the group. Fix: bump `@tastic/profile` (currently `^0.3.8`) to the release with `readSharedProfiles` (pending in React-Native-Game-Profile) and, on a `null` result, keep the local roster and write nothing. Or move onto the package's `resolveInitialProfiles`/`useSharedProfilesSync`, which handle it, like AirHockey and the other flagships.
+2. **Two seats can end up the same color.** Picking a profile sets that seat's color to `profile.color` (`src/app/loadout.tsx:79`) with no check against the other seat, so two profiles saved with the same color give both archers the same color. Run seat 2's color through `avoidSeatColorClash(p1, p2, [P1 default, P2 default])` from the same `@tastic/profile` release.

@@ -50,7 +50,8 @@
         }
       ],
       "expo-status-bar",
-      "@tastic/edge-guard"
+      "@tastic/edge-guard",
+      "./plugins/withSceneDelegate"
     ],
     "runtimeVersion": {
       "policy": "fingerprint"
