@@ -6,6 +6,7 @@ import { persistReducer, persistStore } from 'redux-persist'
 
 import achievementsReducer from './achievementsSlice'
 import matchReducer from './matchSlice'
+import seatColorsReducer from './seatColorsSlice'
 
 const AMBER = '#f5a623'
 
@@ -24,7 +25,9 @@ const rootReducer = combineReducers({
   theme: createThemeReducer({ appearance: 'dark', color: AMBER }),
   haptic: hapticReducer,
   sound: appSoundReducer,
-  achievements: achievementsReducer
+  achievements: achievementsReducer,
+  // The loadout's per-seat color memory (see seatColorsSlice.ts).
+  seatColors: seatColorsReducer
 })
 
 export const persistConfig = {
@@ -41,9 +44,10 @@ export const persistConfig = {
   timeout: 0,
   // Only the theme and feedback-press settings persist through Redux (read back by _layout.tsx's
   // ThemeBridge/FeedbackBridge). `match` is per-match state that must never survive a relaunch.
-  // Stats and achievements persist here too (redux/achievementsSlice.ts); settings and profiles
-  // persist through their own AsyncStorage-backed providers (see hooks/).
-  whitelist: ['theme', 'haptic', 'sound', 'achievements']
+  // Stats and achievements persist here too (redux/achievementsSlice.ts), and so do the loadout's
+  // seat colors (redux/seatColorsSlice.ts); settings and profiles persist through their own
+  // AsyncStorage-backed providers (see hooks/).
+  whitelist: ['theme', 'haptic', 'sound', 'achievements', 'seatColors']
 }
 
 const persistedReducer = persistReducer(persistConfig, rootReducer)

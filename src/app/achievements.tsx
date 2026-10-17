@@ -1,6 +1,6 @@
 import { useAutoPaperTheme } from '@rific/auto-paper'
-import { ACHIEVEMENT_TIER_COLORS, isAchievementUnlocked } from '@tastic/achievements'
-import { AchievementRow, BaseStatsScreen, LOCKED_BADGE_COLOR, StatRow, StatSection, usePopoverHost } from '@tastic/hud'
+import { getAchievementCatalogRows } from '@tastic/achievements'
+import { AchievementCatalogSection, BaseStatsScreen, StatRow, StatSection, usePopoverHost } from '@tastic/hud'
 import { ProfilePicker } from '@tastic/profile'
 import { useRouter } from 'expo-router'
 import { useState } from 'react'
@@ -40,16 +40,12 @@ export default function AchievementsScreen() {
         <StatRow label='Foot Pins' value={String(viewStats.shots.pin)} />
       </StatSection>
 
-      <StatSection label='All Achievements'>
-        {ACHIEVEMENT_CATALOG.map((a) => {
-          // Device-scoped achievements are always checked at the device level regardless of the
-          // profile filter; profile-scoped ones only have a meaningful unlock state for a
-          // specifically selected profile (there's no coherent "device-wide" reading of them).
-          const scopeProfileId = a.scope === 'profile' ? selectedProfileId : null
-          const unlocked = isAchievementUnlocked(unlockedAchievements, a.id, scopeProfileId)
-          return <AchievementRow key={a.id} icon={a.icon} title={a.title} description={a.description} badgeColor={unlocked ? ACHIEVEMENT_TIER_COLORS[a.tier] : LOCKED_BADGE_COLOR} unlockedLabel={unlocked ? 'Unlocked' : undefined} progress={a.progress?.(viewStats)} />
-        })}
-      </StatSection>
+      {/* Each achievement is its own well under a heading on the screen, as in every fleet game: a
+      StatSection around them would put wells inside a well. Device-scoped achievements are always
+      checked (and their progress measured) at the device level regardless of the profile filter, and
+      carry a "Same for every profile" note while a profile is selected; profile-scoped ones follow the
+      selected view. */}
+      <AchievementCatalogSection rows={getAchievementCatalogRows(ACHIEVEMENT_CATALOG, stats, viewStats, unlockedAchievements, selectedProfileId)} />
     </BaseStatsScreen>
   )
 }
