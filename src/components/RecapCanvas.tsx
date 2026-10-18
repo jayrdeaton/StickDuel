@@ -9,7 +9,7 @@ import StickFigure from './StickFigure'
 const SKY_MARGIN = 120
 const FIGURE_HEIGHT_RATIO = 0.55
 
-interface RecapCanvasProps {
+export interface RecapCanvasProps {
   width: number
   height: number
   config: MatchConfig

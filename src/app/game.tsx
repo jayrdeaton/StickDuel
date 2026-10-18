@@ -1,10 +1,11 @@
+import { useKeepAwake } from '@rific/core'
 import { IconButton, useVibration } from '@rific/feedback-press'
 import { useToast } from '@rific/toaster'
-import { SkiaGate } from '@tastic/hud/skia-gate'
 import { useRouter } from 'expo-router'
 import { useCallback, useEffect, useState } from 'react'
 import { StyleSheet, useWindowDimensions, View } from 'react-native'
 
+import ArenaCanvasHost from '@/components/ArenaCanvasHost'
 import ArrowFlight from '@/components/ArrowFlight'
 import HandoffScreen from '@/components/HandoffScreen'
 import MoveControls from '@/components/MoveControls'
@@ -17,11 +18,6 @@ import { useGameStats } from '@/hooks/useGameStats'
 import { useAppDispatch, useAppSelector } from '@/redux/hooks'
 import { advanceTurn, beginAiming, completeFlight, endHandoff, moveStep, releaseDrag, toggleDuck } from '@/redux/matchSlice'
 import { OTHER_PLAYER, ShotOutcome } from '@/types'
-
-// Hoisted to module scope so this stable reference lets SkiaGate's own
-// useMemo(() => lazy(getComponent), [getComponent]) actually memoize across
-// re-renders, instead of recreating the lazy component every render.
-const getArenaCanvas = () => import('@/components/ArenaCanvas')
 
 const OUTCOME_MESSAGE: Record<ShotOutcome, { title: string; level: 'success' | 'warning' | 'error' | 'info' }> = {
   miss: { title: 'Miss', level: 'info' },
@@ -40,6 +36,12 @@ export default function GameScreen() {
   const vibe = useVibration()
   const { recordMatch } = useGameStats()
   const [settingsOpen, setSettingsOpen] = useState(false)
+  // Keeps the screen from dimming and locking while a match is up, unless Keep Awake is off in
+  // Settings (read live, so the toggle applies mid-match). Expo only does this by itself in
+  // development builds, and the OS auto-lock only counts screen touches, so a long think on a turn
+  // could let a release build lock mid-match. The setting and the expo-keep-awake module are
+  // @rific/core's, from _layout.tsx's KeepAwakeBridge.
+  useKeepAwake('game')
 
   const phase = useAppSelector((s) => s.match.phase)
   const players = useAppSelector((s) => s.match.players)
@@ -97,19 +99,7 @@ export default function GameScreen() {
       </View>
 
       <View style={styles.arenaContainer}>
-        <SkiaGate
-          getComponent={getArenaCanvas}
-          componentProps={{
-            width,
-            height: height * 0.62,
-            config,
-            shooter,
-            target,
-            ghosts: turn.ghosts,
-            aimingEnabled: phase === 'aiming',
-            onRelease: handleRelease
-          }}
-        />
+        <ArenaCanvasHost width={width} height={height * 0.62} config={config} shooter={shooter} target={target} ghosts={turn.ghosts} aimingEnabled={phase === 'aiming'} onRelease={handleRelease} />
 
         {phase === 'arrow-flight' && pendingShot && <ArrowFlight path={pendingShot.path} color={players[pendingShot.playerId].color} onComplete={handleFlightComplete} />}
       </View>

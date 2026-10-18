@@ -1,16 +1,11 @@
 import { useVibration } from '@rific/feedback-press'
-import { SkiaGate } from '@tastic/hud/skia-gate'
 import { useRouter } from 'expo-router'
 import { Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native'
 
+import RecapCanvasHost from '@/components/RecapCanvasHost'
 import { PLAYER_LABEL } from '@/constants/game'
 import { useAppDispatch, useAppSelector } from '@/redux/hooks'
 import { returnToLoadout, startMatch } from '@/redux/matchSlice'
-
-// Hoisted to module scope so this stable reference lets SkiaGate's own
-// useMemo(() => lazy(getComponent), [getComponent]) actually memoize across
-// re-renders, instead of recreating the lazy component every render.
-const getRecapCanvas = () => import('@/components/RecapCanvas')
 
 const OUTCOME_LABEL: Record<string, string> = {
   miss: 'missed',
@@ -37,7 +32,7 @@ export default function RecapScreen() {
       <Text style={styles.title}>{winner ? `${PLAYER_LABEL[winner]} wins!` : 'Match Recap'}</Text>
 
       <View style={styles.canvasContainer}>
-        <SkiaGate getComponent={getRecapCanvas} componentProps={{ width, height: height * 0.42, config, shotLog, players }} />
+        <RecapCanvasHost width={width} height={height * 0.42} config={config} shotLog={shotLog} players={players} />
       </View>
 
       <ScrollView style={styles.log} contentContainerStyle={styles.logContent}>

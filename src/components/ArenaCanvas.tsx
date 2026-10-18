@@ -14,7 +14,7 @@ const PREVIEW_DT_MS = 20
 const PREVIEW_MAX_SAMPLES = 200
 const FIGURE_HEIGHT_RATIO = 0.55
 
-interface ArenaCanvasProps {
+export interface ArenaCanvasProps {
   width: number
   height: number
   config: MatchConfig

@@ -1,11 +1,13 @@
 import 'react-native-reanimated'
 
 import { Provider as AutoPaperProvider, themeActions, type ThemeSettings, useThemeBridgeProps } from '@rific/auto-paper'
+import { keepAwakeActions, KeepAwakeProvider, type KeepAwakeSettings } from '@rific/core'
 import { FeedbackPressProvider, hapticActions, type HapticSettings, soundActions, type SoundSettings, useFeedbackBridgeProps } from '@rific/feedback-press'
 import { Toaster, ToastProvider, useToast } from '@rific/toaster'
 import { useEdgeGestureGuard } from '@tastic/edge-guard'
 import { UpdateDialog } from '@tastic/hud'
 import Constants from 'expo-constants'
+import * as ExpoKeepAwake from 'expo-keep-awake'
 import { Stack } from 'expo-router'
 import Head from 'expo-router/head'
 import * as SplashScreen from 'expo-splash-screen'
@@ -76,6 +78,20 @@ function FeedbackBridge({ children }: { children: ReactNode }) {
   )
 }
 
+// @rific/core's Keep Awake setting (Settings dialog), persisted as the store's `keepAwake` slice the
+// same way FeedbackBridge persists haptics and sound. Handing it expo-keep-awake is what turns the
+// feature on: /game's useKeepAwake('game') and hud's Keep Awake row both read the module from here.
+function KeepAwakeBridge({ children }: { children: ReactNode }) {
+  const keepAwake = useSelector((state: RootState) => state.keepAwake)
+  const dispatch = useDispatch()
+  const onChange = useCallback((settings: KeepAwakeSettings) => dispatch(keepAwakeActions.initialize(settings)), [dispatch])
+  return (
+    <KeepAwakeProvider expoKeepAwake={ExpoKeepAwake} initialValue={keepAwake} onChange={onChange}>
+      {children}
+    </KeepAwakeProvider>
+  )
+}
+
 // Manual-only update surface: this app deliberately never auto-prompts on foreground (autoPrompt
 // false), only via BaseSettingsDialog's own "Check for Updates" button (see SettingsDialog.tsx) -
 // UpdateDialog still needs mounting once so its internal useUpdater() instance stays live for that
@@ -100,19 +116,21 @@ export default function RootLayout() {
           <PersistGate persistor={persistor}>
             <ThemeBridge>
               <FeedbackBridge>
-                <GameSettingsProvider>
-                  <ProfilesProvider>
-                    <GameStatsProvider>
-                      <GatedApp>
-                        <ToastProvider>
-                          <Stack screenOptions={{ headerShown: false }} />
-                          <Toaster position='top' duration={3500} limit={2} />
-                          <UpdaterHost />
-                        </ToastProvider>
-                      </GatedApp>
-                    </GameStatsProvider>
-                  </ProfilesProvider>
-                </GameSettingsProvider>
+                <KeepAwakeBridge>
+                  <GameSettingsProvider>
+                    <ProfilesProvider>
+                      <GameStatsProvider>
+                        <GatedApp>
+                          <ToastProvider>
+                            <Stack screenOptions={{ headerShown: false }} />
+                            <Toaster position='top' duration={3500} limit={2} />
+                            <UpdaterHost />
+                          </ToastProvider>
+                        </GatedApp>
+                      </GameStatsProvider>
+                    </ProfilesProvider>
+                  </GameSettingsProvider>
+                </KeepAwakeBridge>
               </FeedbackBridge>
             </ThemeBridge>
           </PersistGate>

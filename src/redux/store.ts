@@ -1,6 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage'
 import { combineReducers, configureStore } from '@reduxjs/toolkit'
 import { createThemeReducer } from '@rific/auto-paper'
+import { keepAwakeReducer } from '@rific/core'
 import { defaultSoundSettings, hapticReducer, soundReducer, type SoundSettings } from '@rific/feedback-press'
 import { persistReducer, persistStore } from 'redux-persist'
 
@@ -25,6 +26,9 @@ const rootReducer = combineReducers({
   theme: createThemeReducer({ appearance: 'dark', color: AMBER }),
   haptic: hapticReducer,
   sound: appSoundReducer,
+  // @rific/core's Keep Awake setting (see _layout.tsx's KeepAwakeBridge), under the namespace its
+  // REHYDRATE handling expects.
+  keepAwake: keepAwakeReducer,
   achievements: achievementsReducer,
   // The loadout's per-seat color memory (see seatColorsSlice.ts).
   seatColors: seatColorsReducer
@@ -42,12 +46,12 @@ export const persistConfig = {
   // setTimeout call entirely) is redux-persist's own documented way to opt out; AsyncStorage reads
   // failing to ever resolve at all isn't a failure mode worth a 5s failsafe for.
   timeout: 0,
-  // Only the theme and feedback-press settings persist through Redux (read back by _layout.tsx's
-  // ThemeBridge/FeedbackBridge). `match` is per-match state that must never survive a relaunch.
-  // Stats and achievements persist here too (redux/achievementsSlice.ts), and so do the loadout's
-  // seat colors (redux/seatColorsSlice.ts); settings and profiles persist through their own
-  // AsyncStorage-backed providers (see hooks/).
-  whitelist: ['theme', 'haptic', 'sound', 'achievements', 'seatColors']
+  // Only the theme, feedback-press and Keep Awake settings persist through Redux (read back by
+  // _layout.tsx's ThemeBridge/FeedbackBridge/KeepAwakeBridge). `match` is per-match state that must
+  // never survive a relaunch. Stats and achievements persist here too (redux/achievementsSlice.ts),
+  // and so do the loadout's seat colors (redux/seatColorsSlice.ts); the game's own settings and
+  // profiles persist through their own AsyncStorage-backed providers (see hooks/).
+  whitelist: ['theme', 'haptic', 'sound', 'achievements', 'seatColors', 'keepAwake']
 }
 
 const persistedReducer = persistReducer(persistConfig, rootReducer)
