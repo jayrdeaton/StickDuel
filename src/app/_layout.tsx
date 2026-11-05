@@ -1,6 +1,6 @@
 import 'react-native-reanimated'
 
-import { Provider as AutoPaperProvider, themeActions, type ThemeSettings, useThemeBridgeProps } from '@rific/auto-paper'
+import { Provider as AutoPaperProvider, themeActions, type ThemeSettings, useAutoPaperTheme, useThemeBridgeProps } from '@rific/auto-paper'
 import { keepAwakeActions, KeepAwakeProvider, type KeepAwakeSettings } from '@rific/core'
 import { FeedbackPressProvider, hapticActions, type HapticSettings, soundActions, type SoundSettings, useFeedbackBridgeProps } from '@rific/feedback-press'
 import { Toaster, ToastProvider, useToast } from '@rific/toaster'
@@ -8,10 +8,11 @@ import { useEdgeGestureGuard } from '@tastic/edge-guard'
 import { UpdateDialog } from '@tastic/hud'
 import Constants from 'expo-constants'
 import * as ExpoKeepAwake from 'expo-keep-awake'
-import { Stack } from 'expo-router'
+import { DarkTheme, DefaultTheme, Stack, ThemeProvider as NavigationThemeProvider } from 'expo-router'
 import Head from 'expo-router/head'
 import * as SplashScreen from 'expo-splash-screen'
-import { ReactNode, useCallback } from 'react'
+import { ReactNode, useCallback, useMemo } from 'react'
+import { Platform } from 'react-native'
 import { GestureHandlerRootView } from 'react-native-gesture-handler'
 import * as RNPaper from 'react-native-paper'
 import { SafeAreaProvider } from 'react-native-safe-area-context'
@@ -92,6 +93,24 @@ function KeepAwakeBridge({ children }: { children: ReactNode }) {
   )
 }
 
+// expo-router hands React Navigation no theme, so it used DefaultTheme, and native-stack paints that
+// theme's background (a light grey) on the layer around every screen: on iOS it showed in a sliding
+// screen's rounded corners on every push and pop. So the stack gets a navigation theme in the app's own
+// mode, with the app's own background. Built as the stack renders, never at import, where a test may
+// stand in for expo-router without its themes. Inside ThemeBridge, for the live theme.
+function AppStack() {
+  const { colors, dark } = useAutoPaperTheme()
+  const navigationTheme = useMemo(() => {
+    const base = dark ? DarkTheme : DefaultTheme
+    return { ...base, colors: { ...base.colors, background: colors.background } }
+  }, [dark, colors.background])
+  return (
+    <NavigationThemeProvider value={navigationTheme}>
+      <Stack screenOptions={{ headerShown: false }} />
+    </NavigationThemeProvider>
+  )
+}
+
 // Manual-only update surface: this app deliberately never auto-prompts on foreground (autoPrompt
 // false), only via BaseSettingsDialog's own "Check for Updates" button (see SettingsDialog.tsx) -
 // UpdateDialog still needs mounting once so its internal useUpdater() instance stays live for that
@@ -105,10 +124,12 @@ function UpdaterHost() {
 export default function RootLayout() {
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
-      {/* The web tab title, ahead of every gate so the static export's HTML has it too */}
-      <Head>
-        <title>{Constants.expoConfig?.name}</title>
-      </Head>
+      {/* The web tab title, ahead of every gate so the static export's HTML has it too. Web only: on iOS, expo-router's Head is Handoff/Spotlight metadata that needs the plugin's `origin`, and without one a production build shows a system alert on every route change */}
+      {Platform.OS === 'web' && (
+        <Head>
+          <title>{Constants.expoConfig?.name}</title>
+        </Head>
+      )}
       <SafeAreaProvider>
         <ReduxProvider store={store}>
           {/* Holds rendering until the store has rehydrated, so ThemeBridge/FeedbackBridge's first render
@@ -122,7 +143,7 @@ export default function RootLayout() {
                       <GameStatsProvider>
                         <GatedApp>
                           <ToastProvider>
-                            <Stack screenOptions={{ headerShown: false }} />
+                            <AppStack />
                             <Toaster position='top' duration={3500} limit={2} />
                             <UpdaterHost />
                           </ToastProvider>
