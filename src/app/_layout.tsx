@@ -4,6 +4,7 @@ import { Provider as AutoPaperProvider, themeActions, type ThemeSettings, useAut
 import { keepAwakeActions, KeepAwakeProvider, type KeepAwakeSettings } from '@rific/core'
 import { FeedbackPressProvider, hapticActions, type HapticSettings, soundActions, type SoundSettings, useFeedbackBridgeProps } from '@rific/feedback-press'
 import { Toaster, ToastProvider, useToast } from '@rific/toaster'
+import { setReloadSplash } from '@rific/updater'
 import { useEdgeGestureGuard } from '@tastic/edge-guard'
 import { UpdateDialog } from '@tastic/hud'
 import Constants from 'expo-constants'
@@ -26,6 +27,9 @@ import { persistor, type RootState, store } from '@/redux/store'
 import { Gate, markReady } from '@/utils/splashGate'
 
 SplashScreen.preventAutoHideAsync().catch(() => {})
+// An OTA update restarts the app behind its splash (app.json's splash image), not expo-updates' white loading
+// screen. @rific/updater takes the colors from app.json itself.
+setReloadSplash({ image: require('../../assets/images/splash-icon.png') })
 
 // Sits below GameSettingsProvider/ProfilesProvider (needs their hooks) and above everything that
 // reads them - index.tsx/loadout.tsx read settings/profiles immediately on mount, so without this
