@@ -148,7 +148,7 @@ export default function RootLayout() {
                         <GatedApp>
                           <ToastProvider>
                             <AppStack />
-                            <Toaster position='top' duration={3500} limit={2} />
+                            <Toaster position='top' duration={3500} limit={1} />
                             <UpdaterHost />
                           </ToastProvider>
                         </GatedApp>
