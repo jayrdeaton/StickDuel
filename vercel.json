@@ -2,11 +2,21 @@
   "git": {
     "deploymentEnabled": false
   },
-  "buildCommand": "npx expo export -p web",
-  "outputDirectory": "dist",
+  "buildCommand": "npm run build:web",
+  "outputDirectory": "web-build",
   "framework": null,
   "cleanUrls": true,
+  "redirects": [
+    {
+      "source": "/",
+      "destination": "/archeryduel",
+      "permanent": false
+    }
+  ],
   "rewrites": [
-    { "source": "/(.*)", "destination": "/index" }
+    {
+      "source": "/:game/:path*",
+      "destination": "/:game/index"
+    }
   ]
 }
