@@ -15,7 +15,7 @@ const ARENAS: MenuOption<ArenaChoice>[] = [
 ]
 const WINDS: MenuOption<WindChoice>[] = [
   { value: 'none', label: 'Calm', description: 'Arrows fly true', icon: 'weather-sunny' },
-  { value: 'breeze', label: 'Breeze', description: 'Changes every turn', icon: 'weather-windy' },
+  { value: 'breeze', label: 'Breeze', description: 'New every round', icon: 'weather-windy' },
   { value: 'gale', label: 'Gale', description: 'Aim well off', icon: 'weather-tornado' }
 ]
 const TARGETS: MenuOption<number>[] = [
@@ -33,7 +33,7 @@ const STEPS: MenuOption<number>[] = [
 const GUIDES: MenuOption<AimGuide>[] = [
   { value: 'off', label: 'No Guide', description: 'Nothing but the bow', icon: 'eye-off-outline' },
   { value: 'short', label: 'Short Guide', description: 'How the arrow leaves', icon: 'eye-outline' },
-  { value: 'long', label: 'Long Guide', description: 'More of its flight', icon: 'eye-plus-outline' }
+  { value: 'long', label: 'Long Guide', description: 'A little more of it', icon: 'eye-plus-outline' }
 ]
 const LEVELS: MenuOption<string>[] = [
   { value: 'easy', label: 'Easy', icon: 'emoticon-happy-outline' },

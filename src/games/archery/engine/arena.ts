@@ -5,12 +5,13 @@ import type { Arena, ArenaChoice, ArenaKind, Vec } from './types'
 
 export const ARENA_KINDS: readonly ArenaKind[] = ['field', 'wall', 'hill', 'cliff']
 
-const HILL_WIDTH = 85
-const CLIFF_HALF = 70
+// Both flat again by NEAR_X, where archers can stand
+const HILL_WIDTH = 350
+const CLIFF_HALF = 500
 
 export function makeArena(choice: ArenaChoice, rng: () => number): Arena {
   const kind = choice === 'mixed' ? ARENA_KINDS[Math.floor(rng() * ARENA_KINDS.length)] : choice
-  const spread = { field: [0, 0], wall: [110, 170], hill: [80, 130], cliff: [50, 85] }[kind]
+  const spread = { field: [0, 0], wall: [300, 550], hill: [300, 550], cliff: [180, 380] }[kind]
   return { kind, height: spread[0] + rng() * (spread[1] - spread[0]), high: rng() < 0.5 ? -1 : 1 }
 }
 

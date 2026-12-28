@@ -1,6 +1,6 @@
 # ArcheryDuel
 
-A turn-based stickman archery duel for iOS, Android and the web, against the CPU or with someone beside you. Read the wind, draw your bow, and put one arrow where it counts. Built with Expo and Skia.
+A turn-based stickman archery duel for iOS, Android and the web, against the CPU or with someone beside you. Your opponent is far out of sight: follow each arrow, change your angle and power, and find the range before they find yours. Built with Expo and Skia.
 
 - Drag back anywhere and let go to shoot. A head or body shot wins the round; an arm, a leg or a foot leaves its mark.
 - Step and duck before you shoot, on a field, over a wall, across a hill or from a cliff.

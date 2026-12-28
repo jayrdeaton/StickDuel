@@ -12,11 +12,11 @@ describe('the CPU', () => {
     while (!duel.winner && duel.turns < 200) {
       const { moves, aim } = planTurn(duel, level, rng)
       for (const move of moves) duel = move === 'duck' ? toggleDuck(duel) : step(duel, move === 'left' ? -1 : 1)
-      duel = nextTurn(shoot(duel, aim).duel, rules, rng)
+      duel = nextTurn(shoot(duel, aim).duel, rules)
     }
     return duel.turns
   }
-  const average = (level: CpuLevel) => Array.from({ length: 60 }, (_, i) => shotsToWin(level, i + 1)).reduce((a, b) => a + b, 0) / 60
+  const average = (level: CpuLevel) => Array.from({ length: 30 }, (_, i) => shotsToWin(level, i + 1)).reduce((a, b) => a + b, 0) / 30
 
   it('gets better by level, and always finishes', () => {
     const [easy, normal, hard] = (['easy', 'normal', 'hard'] as const).map(average)

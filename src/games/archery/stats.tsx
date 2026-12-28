@@ -3,6 +3,7 @@ import { AchievementCatalogSection, ActivityStatSection, StatRow, StatSection } 
 import { createGameStats, type Seat } from '@tastic/shell'
 import { useCallback } from 'react'
 
+import { STEP_LENGTH } from './engine/constants'
 import { hits, otherSeat } from './engine/flight'
 import type { CpuLevel, Shot } from './engine/types'
 
@@ -39,7 +40,6 @@ const emptyTotals = (): Totals => ({
 })
 export const DEFAULT_STATS: Stats = { ...emptyTotals(), profiles: {} }
 
-const STEP_UNITS = 24
 /** One shot as it counts: how far, what it hit, and whether it won the round with its archer's first arrow */
 export function countShot(before: Marksman, shot: Shot, won: boolean, firstArrow: boolean): Marksman {
   const hit = hits(shot.outcome)
@@ -48,7 +48,7 @@ export function countShot(before: Marksman, shot: Shot, won: boolean, firstArrow
     hits: before.hits + (hit ? 1 : 0),
     headshots: before.headshots + (shot.outcome === 'head' ? 1 : 0),
     pins: before.pins + (shot.outcome === 'pin' ? 1 : 0),
-    longest: Math.max(before.longest, hit ? Math.round(Math.abs(shot.end.x - shot.origin.x) / STEP_UNITS) : 0),
+    longest: Math.max(before.longest, hit ? Math.round(Math.abs(shot.end.x - shot.origin.x) / STEP_LENGTH) : 0),
     firstArrows: before.firstArrows + (won && firstArrow ? 1 : 0)
   }
 }
@@ -103,7 +103,7 @@ const catalog: AchievementDefinition<Stats>[] = [
   ...tieredFamily<Stats>({ id: 'wins', titles: { bronze: 'Duelist', silver: 'Champion', gold: 'Legend' }, description: (n) => `Win ${n} matches.`, icon: 'trophy', thresholds: { bronze: 5, silver: 25, gold: 100 }, value: wins }),
   ...tieredFamily<Stats>({ id: 'headshots', titles: { bronze: 'Sharp Eye', silver: 'Hawk Eye', gold: 'Eagle Eye' }, description: (n) => `Land ${n} headshots.`, icon: 'target-account', thresholds: { bronze: 5, silver: 50, gold: 200 }, value: (stats) => stats.headshots }),
   ...tieredFamily<Stats>({ id: 'cpu_streak', titles: { bronze: 'On a Roll', silver: 'Hot Streak', gold: 'Unstoppable' }, description: (n) => `Win ${n} matches in a row against the CPU.`, icon: 'fire', thresholds: { bronze: 3, silver: 5, gold: 10 }, value: (stats) => stats.vsCpu.bestWinStreak }),
-  ...tieredFamily<Stats>({ id: 'long_shot', titles: { bronze: 'Long Shot', silver: 'Longer Shot', gold: 'Longest Shot' }, description: (n) => `Hit an opponent ${n} steps away.`, icon: 'map-marker-distance', thresholds: { bronze: 16, silver: 19, gold: 21 }, value: (stats) => stats.longest })
+  ...tieredFamily<Stats>({ id: 'long_shot', titles: { bronze: 'Long Shot', silver: 'Longer Shot', gold: 'Longest Shot' }, description: (n) => `Hit an opponent ${n} steps away.`, icon: 'map-marker-distance', thresholds: { bronze: 80, silver: 100, gold: 115 }, value: (stats) => stats.longest })
 ]
 
 function isValidStats(value: unknown): value is Stats {

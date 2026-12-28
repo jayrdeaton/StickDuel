@@ -1,8 +1,8 @@
 import { Canvas, Circle, DashPathEffect, Group, Line, Path, Skia, useClock, vec } from '@shopify/react-native-skia'
-import { memo, useEffect, useMemo } from 'react'
+import { memo, useEffect, useMemo, useRef } from 'react'
 import { type SharedValue, useDerivedValue, useReducedMotion, useSharedValue, withTiming } from 'react-native-reanimated'
 
-import { frameDuel, groundLine } from '../camera'
+import { type Camera, groundLine, onArcher, onArrow } from '../camera'
 import { groundY } from '../engine/arena'
 import { CANCEL_PULL } from '../engine/constants'
 import { FALL_FPS } from '../engine/fall'
@@ -11,7 +11,7 @@ import { JOINTS, poseOf } from '../engine/pose'
 import type { Duel, Shot, StuckArrow, Vec } from '../engine/types'
 import { sceneryFor } from '../scenery'
 import { ArcherFigure, ARROW_LENGTH } from './ArcherFigure'
-import { Backdrop, Terrain } from './Landscape'
+import { Hills, Sky, Terrain } from './Landscape'
 
 export interface BoardProps {
   width: number
@@ -35,7 +35,10 @@ export interface BoardProps {
   fall: number[][] | null
 }
 
-const GUIDE_DOTS = 9
+const GUIDE_DOTS = 7
+// Across to the other archer when the turn passes, slow enough to feel how far it is, and along with a step
+const PAN_MS = 700
+const STEP_MS = 160
 
 /** An arrow with its tip at `at` */
 function addArrow(path: ReturnType<typeof Skia.PathBuilder.Make>, at: Vec, angle: number) {
@@ -158,13 +161,13 @@ function Leaves({ wind, width, height, color }: { wind: number; width: number; h
   const path = useDerivedValue(() => {
     const t = clock.get() / 1000
     const streaks = Skia.PathBuilder.Make()
-    const speed = wind * 1.6
+    const speed = wind * 2.2
     const span = width + 80
     for (let i = 0; i < 9; i++) {
       const drift = (i * 0.618 * span + speed * (0.7 + (i % 3) * 0.25) * t) % span
       const x = (drift < 0 ? drift + span : drift) - 40
       const y = height * (0.2 + ((i * 0.37) % 0.62)) + Math.sin(t * 1.3 + i * 2) * 9
-      const length = (wind > 0 ? 1 : -1) * (5 + Math.abs(wind) * 0.17)
+      const length = (wind > 0 ? 1 : -1) * (5 + Math.abs(wind) * 0.23)
       streaks.moveTo(x, y).quadTo(x + length / 2, y - 3 * Math.sin(t * 2 + i), x + length, y)
     }
     return streaks.build()
@@ -180,23 +183,38 @@ export function Board({ width, height, dark, duel, colors, aiming, pull, touch, 
   const { arena, archers, turn, wind } = duel
   const shooter = archers[turn]
 
-  const framed = frameDuel(duel, width, height)
-  // After whoever's going down, who lands on their back past the edge of a narrow window
-  const frame = fall ? { ...framed, x: framed.x - archers[turn === 1 ? 2 : 1].facing * 50 } : framed
-  const cameraX = useSharedValue(frame.x)
-  const cameraScale = useSharedValue(frame.scale)
+  const { x: homeX, y: homeY, scale } = onArcher(shooter, arena, width, height)
+  const cameraX = useSharedValue(homeX)
+  const cameraY = useSharedValue(homeY)
+  // How many arrows the round had seen when the camera last came to an archer
+  const seen = useRef(0)
   useEffect(() => {
-    const timing = { duration: still ? 0 : 350 }
-    cameraX.set(withTiming(frame.x, timing))
-    cameraScale.set(withTiming(frame.scale, timing))
-  }, [frame.x, frame.scale, still, cameraX, cameraScale])
+    if (shot) {
+      // Where the flight leaves it, for the next archer's view to start from
+      if (!landed) return
+      const end = onArrow({ x: homeX, y: homeY, scale }, shot, arena, ground, still, shot.duration)
+      cameraX.set(end.x)
+      cameraY.set(end.y)
+      return
+    }
+    // A new round starts on its archer, somewhere else entirely
+    const duration = still || (duel.turns === 0 && seen.current !== 0) ? 0 : seen.current === duel.turns ? STEP_MS : PAN_MS
+    seen.current = duel.turns
+    cameraX.set(withTiming(homeX, { duration }))
+    cameraY.set(withTiming(homeY, { duration }))
+  }, [shot, landed, homeX, homeY, scale, arena, ground, still, duel.turns, cameraX, cameraY])
+  const view = useDerivedValue<Camera>(() => {
+    if (shot) return onArrow({ x: homeX, y: homeY, scale }, shot, arena, ground, still, Math.min(flight.get(), shot.duration))
+    return { x: cameraX.get(), y: cameraY.get(), scale }
+  })
 
   // A knock as it lands in someone, gone in a third of a second
   const jolt = !still && landed && shot && hits(shot.outcome) ? (fall ? 9 : 5) : 0
   const camera = useDerivedValue(() => {
     const t = since.get()
     const shake = t < 0.33 ? jolt * (1 - t / 0.33) : 0
-    return [{ translateX: width / 2 - cameraX.get() * cameraScale.get() + shake * Math.sin(t * 95) }, { translateY: ground + shake * Math.cos(t * 80) * 0.6 }, { scale: cameraScale.get() }]
+    const { x, y, scale } = view.get()
+    return [{ translateX: width / 2 - x * scale + shake * Math.sin(t * 95) }, { translateY: ground - y * scale + shake * Math.cos(t * 80) * 0.6 }, { scale }]
   })
 
   const feetY = groundY(arena, shooter.x)
@@ -219,8 +237,8 @@ export function Board({ width, height, dark, duel, colors, aiming, pull, touch, 
   const traced = useMemo(() => {
     if (!before || guide === 0) return null
     const path = Skia.PathBuilder.Make().moveTo(before.origin.x, before.origin.y)
-    for (let i = 1; i <= 40; i++) {
-      const p = arrowAt(before.origin, before.velocity, before.wind, (before.duration * i) / 40)
+    for (let i = 1; i <= 120; i++) {
+      const p = arrowAt(before.origin, before.velocity, before.wind, (before.duration * i) / 120)
       path.lineTo(p.x, p.y)
     }
     return path.build()
@@ -240,7 +258,8 @@ export function Board({ width, height, dark, duel, colors, aiming, pull, touch, 
 
   return (
     <Canvas style={{ width, height }}>
-      <Backdrop width={width} height={height} ground={ground} scenery={scenery} />
+      <Sky width={width} height={height} ground={ground} scenery={scenery} />
+      <Hills width={width} height={height} ground={ground} scenery={scenery} view={view} />
       {wind !== 0 && !still ? <Leaves wind={wind} width={width} height={ground} color={scenery.leaf} /> : null}
       <Group transform={camera}>
         <Terrain arena={arena} scenery={scenery} />

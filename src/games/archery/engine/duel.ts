@@ -1,7 +1,7 @@
 import type { Seat } from '@tastic/shell'
 
 import { groundY, makeArena } from './arena'
-import { DUCK_COST, EDGE_X, MIN_GAP, START_GAP, STEP_LENGTH, WALL_WIDTH, WIND_MAX } from './constants'
+import { DUCK_COST, EDGE_X, NEAR_X, START_X, STEP_LENGTH, WIND_MAX } from './constants'
 import { fly, hits, otherSeat } from './flight'
 import type { Aim, Archer, ArenaChoice, Duel, Shot, WindChoice } from './types'
 
@@ -18,21 +18,20 @@ const archer = (seat: Seat, x: number): Archer => ({ seat, x, facing: seat === 1
 
 export function startDuel(rules: DuelRules, first: Seat, rng: () => number = Math.random): Duel {
   const arena = makeArena(rules.arena, rng)
-  const gap = START_GAP.min + rng() * (START_GAP.max - START_GAP.min)
-  return { arena, archers: { 1: archer(1, -gap / 2), 2: archer(2, gap / 2) }, turn: first, turns: 0, steps: rules.steps, wind: rollWind(rules.wind, rng), arrows: [], last: {}, winner: null }
+  const away = () => START_X.min + rng() * (START_X.max - START_X.min)
+  return { arena, archers: { 1: archer(1, -away()), 2: archer(2, away()) }, turn: first, turns: 0, steps: rules.steps, wind: rollWind(rules.wind, rng), arrows: [], last: {}, winner: null }
 }
 
 /** A step costs 1, then 2, then 4 as the legs are hit */
 export const stepCost = (legHits: number) => 2 ** Math.min(legHits, 2)
 
-/** Where a step would take the turn's archer, or null if they can't: pinned, out of steps, or something's in the way */
+/** Where a step would take the turn's archer, or null if they can't: pinned, out of steps, or at the end of their ground */
 export function stepTo(duel: Duel, direction: 1 | -1): number | null {
   const mover = duel.archers[duel.turn]
   if (mover.pinned || mover.ducking || duel.winner || duel.steps < stepCost(mover.legHits)) return null
   const x = mover.x + direction * STEP_LENGTH
-  const other = duel.archers[otherSeat(duel.turn)]
-  if (Math.abs(x) > EDGE_X || Math.abs(x - other.x) < MIN_GAP) return null
-  if (duel.arena.kind === 'wall' && Math.abs(x) < WALL_WIDTH / 2 + 24) return null
+  const out = -x * mover.facing
+  if (out > EDGE_X || out < NEAR_X) return null
   return x
 }
 
@@ -75,9 +74,9 @@ export function shoot(duel: Duel, aim: Aim): { duel: Duel; shot: Shot } {
   return { shot, duel: { ...duel, archers, winner, arrows, turns: duel.turns + 1, last: { ...duel.last, [duel.turn]: shot } } }
 }
 
-/** The other archer's turn: they stand up, with a full set of steps and the wind changed */
-export function nextTurn(duel: Duel, rules: DuelRules, rng: () => number = Math.random): Duel {
+/** The other archer's turn: they stand up, with a full set of steps. The wind holds all round, or no range could ever be found. */
+export function nextTurn(duel: Duel, rules: DuelRules): Duel {
   if (duel.winner) return duel
   const turn = otherSeat(duel.turn)
-  return { ...duel, turn, archers: withArcher(duel, turn, { ducking: false }), steps: rules.steps, wind: rollWind(rules.wind, rng) }
+  return { ...duel, turn, archers: withArcher(duel, turn, { ducking: false }), steps: rules.steps }
 }

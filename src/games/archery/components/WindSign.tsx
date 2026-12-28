@@ -3,7 +3,7 @@ import { Icon, Text } from 'react-native-paper'
 
 /** Which way the wind blows, and how hard, 0 to 10 */
 export function WindSign({ wind, ink }: { wind: number; ink: string }) {
-  const force = Math.round(Math.abs(wind) / 11)
+  const force = Math.round(Math.abs(wind) / 8)
   const says = force === 0 ? 'No wind' : `Wind ${force}, blowing ${wind > 0 ? 'right' : 'left'}`
   const arrow = (side: 1 | -1) => (force > 0 && Math.sign(wind) === side ? <Icon source={side === 1 ? 'arrow-right-bold' : 'arrow-left-bold'} size={18} color={ink} /> : <View style={styles.gap} />)
   return (

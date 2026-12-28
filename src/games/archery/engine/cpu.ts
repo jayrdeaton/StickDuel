@@ -6,7 +6,7 @@ import { restPose } from './pose'
 import type { Aim, CpuLevel, Duel } from './types'
 
 interface Skill {
-  // How far off the CPU's first shot is, as a standard deviation: degrees, and a share of the draw
+  // How far off the CPU's first shot is, in degrees (a standard deviation) and as a share of the draw
   angle: number
   power: number
   // What each shot of the round leaves of that, down to `floor`: it finds its range as a person does
@@ -17,9 +17,9 @@ interface Skill {
 }
 
 export const SKILLS: Record<CpuLevel, Skill> = {
-  easy: { angle: 12, power: 0.19, learns: 0.94, floor: 0.65, moves: 0.15, ducks: 0 },
-  normal: { angle: 9, power: 0.14, learns: 0.8, floor: 0.45, moves: 0.35, ducks: 0.2 },
-  hard: { angle: 7.5, power: 0.12, learns: 0.58, floor: 0.28, moves: 0.6, ducks: 0.45 }
+  easy: { angle: 6, power: 0.2, learns: 0.62, floor: 0.07, moves: 0.1, ducks: 0 },
+  normal: { angle: 5, power: 0.16, learns: 0.52, floor: 0.07, moves: 0.25, ducks: 0.1 },
+  hard: { angle: 4, power: 0.12, learns: 0.35, floor: 0.04, moves: 0.4, ducks: 0.2 }
 }
 
 const DEGREE = Math.PI / 180
@@ -47,22 +47,22 @@ export function drawFor(duel: Duel, angle: number, height: number): number | nul
   return power > 0.1 && power <= 1 ? power : null
 }
 
-/** Every angle, 4 degrees apart, that reaches the target past whatever's in the way */
-export function cleanShots(duel: Duel): Aim[] {
-  const { ducking } = duel.archers[duel.turn]
-  const aims: Aim[] = []
-  for (let degrees = 6; degrees <= (ducking ? DUCK_MAX_ANGLE / DEGREE : 74); degrees += 4) {
+/** A shot that brings the target down, or null: the first found going up from `from`, a share of the way through the angles,
+ * and round again from the lowest. Drawn to a whole hundredth, as a person's is. */
+export function cleanShot(duel: Duel, from = 0): Aim | null {
+  const highest = duel.archers[duel.turn].ducking ? DUCK_MAX_ANGLE / DEGREE : 74
+  const count = Math.floor((highest - 6) / 4) + 1
+  for (let i = 0; i < count; i++) {
+    const angle = (6 + ((Math.floor(from * count) + i) % count) * 4) * DEGREE
     for (const height of TARGETS) {
-      const power = drawFor(duel, degrees * DEGREE, height)
+      const power = drawFor(duel, angle, height)
       if (power === null) continue
-      const aim = { angle: degrees * DEGREE, power }
+      const aim = { angle, power: Math.round(power * 100) / 100 }
       const { outcome } = fly(duel, aim)
-      if (outcome !== 'head' && outcome !== 'torso') continue
-      aims.push(aim)
-      break
+      if (outcome === 'head' || outcome === 'torso') return aim
     }
   }
-  return aims
+  return null
 }
 
 export interface CpuPlan {
@@ -85,14 +85,15 @@ export function planTurn(start: Duel, level: CpuLevel, rng: () => number = Math.
   if (rng() < skill.ducks && canDuck(duel)) {
     const ducked = toggleDuck(duel)
     // Not into a stance it can't shoot from
-    if (cleanShots(ducked).length > 0) {
+    if (cleanShot(ducked)) {
       duel = ducked
       moves.push('duck')
     }
   }
-  const aims = cleanShots(duel)
   // Mostly the flatter ones, as a person would
-  const best = aims[Math.floor(rng() ** 1.6 * aims.length)] ?? { angle: 50 * DEGREE, power: 0.8 }
+  const best = cleanShot(duel, rng() ** 1.6) ?? { angle: 50 * DEGREE, power: 0.8 }
   const off = Math.max(skill.floor, skill.learns ** Math.floor(start.turns / 2))
-  return { moves, aim: { angle: best.angle + gaussian(rng) * skill.angle * off * DEGREE, power: Math.min(1, Math.max(0.15, best.power * (1 + gaussian(rng) * skill.power * off))) } }
+  // Long or short by half that to half as much again: never a lucky first arrow from out of sight
+  const long = (rng() < 0.5 ? -1 : 1) * (0.5 + rng())
+  return { moves, aim: { angle: best.angle + gaussian(rng) * skill.angle * off * DEGREE, power: Math.min(1, Math.max(0.15, best.power * (1 + long * skill.power * off))) } }
 }

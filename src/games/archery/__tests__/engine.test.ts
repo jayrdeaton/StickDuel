@@ -1,6 +1,6 @@
 import { groundY } from '../engine/arena'
-import { EDGE_X, FULL_PULL, GRAVITY, WIND_MAX } from '../engine/constants'
-import { cleanShots } from '../engine/cpu'
+import { EDGE_X, FULL_PULL, GRAVITY, NEAR_X, WIND_MAX } from '../engine/constants'
+import { cleanShot } from '../engine/cpu'
 import { type DuelRules, nextTurn, shoot, startDuel, step, stepCost, stepTo, toggleDuck } from '../engine/duel'
 import { fallFrames } from '../engine/fall'
 import { aimFrom, arrowAt, fly, otherSeat } from '../engine/flight'
@@ -11,7 +11,7 @@ import type { Archer, Duel } from '../engine/types'
 const RULES: DuelRules = { arena: 'field', wind: 'none', steps: 5 }
 
 const withArcher = (duel: Duel, seat: 1 | 2, change: Partial<Archer>): Duel => ({ ...duel, archers: { ...duel.archers, [seat]: { ...duel.archers[seat], ...change } } })
-const field = (gap = 400): Duel => withArcher(withArcher(startDuel(RULES, 1, seeded(1)), 1, { x: -gap / 2 }), 2, { x: gap / 2 })
+const field = (gap = 3000): Duel => withArcher(withArcher(startDuel(RULES, 1, seeded(1)), 1, { x: -gap / 2 }), 2, { x: gap / 2 })
 
 describe('aiming', () => {
   it('shoots the opposite way to the drag', () => {
@@ -19,6 +19,12 @@ describe('aiming', () => {
     expect(aim).toEqual({ angle: 0, power: 1 })
     expect(aimFrom(FULL_PULL / 2, 0, -1, false)).toEqual({ angle: 0, power: 0.5 })
     expect(aimFrom(-50, 50, 1, false).angle).toBeCloseTo(Math.PI / 4)
+  })
+
+  it('snaps to the whole degrees and hundredths a player reads, so a shot can be repeated', () => {
+    const aim = aimFrom(-90.3, 61.7, 1, false)
+    expect((aim.angle * 180) / Math.PI).toBeCloseTo(34)
+    expect(aim.power).toBe(0.61)
   })
 
   it('never aims behind, and lower while ducking', () => {
@@ -48,8 +54,8 @@ describe('an arrow', () => {
     const target = duel.archers[2]
     const seen = new Set<string>()
     const body = limbs(restPose(target))
-    for (let angle = -0.2; angle < 1.4; angle += 0.01) {
-      for (let power = 0.4; power <= 1; power += 0.01) {
+    for (let angle = 0.1; angle < 1.4; angle += 0.02) {
+      for (let power = 0.55; power <= 1; power += 0.004) {
         const shot = fly(duel, { angle, power })
         seen.add(shot.outcome)
         if (['ground', 'out', 'wall'].includes(shot.outcome)) continue
@@ -68,9 +74,9 @@ describe('an arrow', () => {
   })
 
   it('is stopped by the wall', () => {
-    const duel: Duel = { ...field(), arena: { kind: 'wall', height: 160, high: 1 } }
+    const duel: Duel = { ...field(), arena: { kind: 'wall', height: 550, high: 1 } }
     expect(fly(duel, { angle: 0.1, power: 1 }).outcome).toBe('wall')
-    expect(cleanShots(duel).length).toBeGreaterThan(0)
+    expect(cleanShot(duel)).not.toBeNull()
   })
 })
 
@@ -81,16 +87,21 @@ describe('a turn', () => {
     expect(step(hurt, -1).steps).toBe(RULES.steps - 2)
   })
 
-  it('keeps archers apart, on the field and on their own side of a wall', () => {
-    let duel = { ...field(), steps: 99 }
+  it('keeps archers far apart, each on their own ground', () => {
+    let duel = { ...field(), steps: 999 }
     while (stepTo(duel, 1) !== null) duel = step(duel, 1)
-    expect(duel.archers[1].x).toBeLessThan(duel.archers[2].x)
-    duel = { ...field(), steps: 99 }
+    expect(duel.archers[1].x).toBeLessThanOrEqual(-NEAR_X)
+    duel = { ...field(), steps: 999 }
     while (stepTo(duel, -1) !== null) duel = step(duel, -1)
     expect(duel.archers[1].x).toBeGreaterThanOrEqual(-EDGE_X)
-    duel = { ...field(), steps: 99, arena: { kind: 'wall', height: 120, high: 1 } }
-    while (stepTo(duel, 1) !== null) duel = step(duel, 1)
-    expect(duel.archers[1].x).toBeLessThan(0)
+  })
+
+  it('keeps the wind all round, even a gale', () => {
+    let duel = startDuel({ ...RULES, wind: 'gale' }, 1, seeded(2))
+    const { wind } = duel
+    expect(wind).not.toBe(0)
+    for (let i = 0; i < 4; i++) duel = nextTurn(duel, RULES)
+    expect(duel.wind).toBe(wind)
   })
 
   it('holds a pinned archer, who can still duck', () => {
@@ -110,7 +121,7 @@ describe('a turn', () => {
 
   it('ends the round on a clean hit', () => {
     const duel = field()
-    const { duel: after, shot } = shoot(duel, cleanShots(duel)[0])
+    const { duel: after, shot } = shoot(duel, cleanShot(duel)!)
     expect(['head', 'torso']).toContain(shot.outcome)
     expect(after.winner).toBe(1)
     expect(after.archers[2].alive).toBe(false)
@@ -123,10 +134,10 @@ it.each([1, 2] as const)('always leaves archer %i a shot', (seat) => {
   for (const kind of ['field', 'wall', 'hill', 'cliff'] as const) {
     for (const high of [1, -1] as const) {
       for (const wind of [-WIND_MAX.gale, 0, WIND_MAX.gale]) {
-        const height = { field: 0, wall: 170, hill: 130, cliff: 85 }[kind]
+        const height = { field: 0, wall: 550, hill: 550, cliff: 380 }[kind]
         const base = startDuel(RULES, seat, seeded(3))
         const duel = withArcher(withArcher({ ...base, wind, arena: { kind, height, high } }, 1, { x: -EDGE_X, armHit: true, pinned: true }), 2, { x: EDGE_X, armHit: true, pinned: true })
-        expect(cleanShots(duel).length).toBeGreaterThan(0)
+        expect(cleanShot(duel)).not.toBeNull()
       }
     }
   }

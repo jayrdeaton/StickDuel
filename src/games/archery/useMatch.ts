@@ -39,11 +39,12 @@ export interface MatchEvents {
 }
 
 export const CPU_SEAT: Seat = 2
-const CPU_LOOK_MS = 750
+// Long enough for the camera to have come across to it
+const CPU_LOOK_MS = 1100
 const CPU_STEP_MS = 330
 const CPU_DRAW_MS = 800
 const CPU_HOLD_MS = 260
-const LANDED_MS = 950
+const LANDED_MS = 1200
 const FALL_MS = 1500
 const ROUND_OVER_MS = 1500
 const SINCE_S = 3

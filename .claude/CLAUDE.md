@@ -22,7 +22,7 @@ node scripts/generate-icons.mjs    # app icons and splash images, drawn with hea
 node scripts/generate-sounds.mjs   # the bow, arrow and hit sounds
 ```
 
-`BALANCE=1 npx jest cpu` prints how many arrows each CPU level needs to win a round (about 8, 5 and 3.5 on 2026-12-28). Rerun it after touching `engine/cpu.ts`, `constants.ts` or `pose.ts`.
+`BALANCE=1 npx jest cpu` prints how many arrows each CPU level needs to win a round (about 13, 9 and 7, both archers' together, on 2026-12-28). Rerun it after touching `engine/cpu.ts`, `constants.ts` or `pose.ts`.
 
 `ios/` and `android/` are generated (`npx expo prebuild`) and git-ignored. From a shell with no locale, CocoaPods needs `LANG=en_US.UTF-8`.
 
@@ -38,9 +38,12 @@ node scripts/generate-sounds.mjs   # the bow, arrow and hit sounds
 
 ### Things that must stay true
 
+- **The archers are many screens apart, and neither sees the other while aiming** (2000 to 3800 units; a phone shows about 300). Finding the range by trial and error is the game (Jay, 2026-12-28: "so far you wouldnt be able to see both unless you zoom way out"). The camera stays with the shooter, follows the arrow (`onArrow` in `camera.ts`), then pans to the other archer. Never add anything that shows the distance.
+- **The wind holds for the whole round** (Jay, same day), even a gale, and **aim snaps to whole degrees and whole percents** (`aimFrom`), so the same numbers make the same shot, until an arm hit weakens the bow.
+- **The CPU finds its range too:** each arrow misses by at least a set share, less every turn, so its first is never lucky.
 - **One skeleton.** `engine/pose.ts` is both what's drawn and what's hit. The old game drew archers 4.6 times their hit area; an engine test now walks every drawn limb.
 - **The engine decides a shot when it's loosed** (`shoot`), and the screen plays it out. Nothing about the result depends on frame rate.
-- **An archer always has a shot,** whatever the arena, wind, distance or arm injury. That limits `ARM_POWER`, `EDGE_X`, `WIND_MAX` and the cliff's height, and a test covers it.
+- **An archer always has a shot,** whatever the arena, wind, distance or arm injury. That limits `ARM_POWER`, `EDGE_X`, `WIND_MAX` and the arenas' heights, and a test covers it.
 - **A pull is in screen points,** so it feels the same however far the camera is zoomed out.
 - Engine helpers called in a `useDerivedValue` or a gesture need `'worklet'`. **Neither the web nor Jest notices when it's missing; iOS and Android crash** (`hits`, 2026-12-28), so play a whole round natively after touching `Board` or `ArcherFigure`. A gesture never calls a component's callback directly: `useWorkletCallback` and `callWorkletCallback` from `@rific/core`.
 - **The CPU's steps are held in `cpuMoved`,** not put in the match, since changing the duel would restart the effect that plans its turn.

@@ -11,6 +11,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { scheduleOnRN } from 'react-native-worklets'
 
 import { groundLine } from './camera'
+import { AimReadout } from './components/AimReadout'
 import { BoardScene } from './components/BoardScene'
 import { Callout } from './components/Callout'
 import { MoveBar } from './components/MoveBar'
@@ -26,6 +27,8 @@ import { useFeedback } from './useFeedback'
 import { CPU_SEAT, type MatchRules, useMatch } from './useMatch'
 
 const SAYS: Partial<Record<Outcome, string>> = { head: 'Headshot!', torso: 'Bullseye!', arm: 'Arm Hit!', leg: 'Leg Hit!', pin: 'Pinned!', wall: 'Off the Wall' }
+// A miss this close, in world units, is worth saying so: about an archer's height
+const CLOSE = 130
 const EDGE = 8
 // The shell's corner chips, which the scores sit between
 const CHIP = 48
@@ -157,7 +160,8 @@ export default function PlayScreen() {
   let call: { words: string; seat?: Seat } | null = null
   if (phase === 'landed' && shot) {
     const { facing, x } = duel.archers[shot.seat === 1 ? 2 : 1]
-    const missed = (shot.end.x - x) * facing > 0 ? 'Too Short' : 'Too Far'
+    const short = (shot.end.x - x) * facing
+    const missed = Math.abs(short) < CLOSE ? 'So Close!' : short > 0 ? 'Too Short' : 'Too Far'
     call = { words: SAYS[shot.outcome] ?? missed, seat: hits(shot.outcome) ? shot.seat : undefined }
   } else if (phase === 'roundOver' && duel.winner) call = { words: title(duel.winner, 'Score'), seat: duel.winner }
   // Whose turn it is, until they do something with it
@@ -181,6 +185,12 @@ export default function PlayScreen() {
       <View style={[styles.call, { top: insets.top + EDGE + CHIP + 24 }]} pointerEvents='none'>
         {call ? <Callout words={call.words} color={call.seat ? onSeatColors[call.seat] : scenery.ink} banner={call.seat && seatColors[call.seat]} /> : null}
       </View>
+
+      {yours ? (
+        <View style={[styles.call, { top: insets.top + EDGE + CHIP + 84 }]} pointerEvents='none'>
+          <AimReadout key={turn} shooter={shooter} pull={pull} last={duel.last[turn]?.aim} ink={scenery.ink} />
+        </View>
+      ) : null}
 
       {steps > 0 ? (
         <View style={[styles.moves, { top: line, bottom: insets.bottom }]} pointerEvents='box-none'>

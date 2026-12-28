@@ -8,7 +8,7 @@ describe('a match, as it counts', () => {
   it('tells a hit from a miss, and measures only hits', () => {
     const missed = countShot(noShots()[1], shot('ground'), false, true)
     expect(missed).toMatchObject({ shots: 1, hits: 0, longest: 0, firstArrows: 0 })
-    expect(countShot(missed, shot('head'), true, false)).toMatchObject({ shots: 2, hits: 1, headshots: 1, longest: 10, firstArrows: 0 })
+    expect(countShot(missed, shot('head'), true, false)).toMatchObject({ shots: 2, hits: 1, headshots: 1, longest: 8, firstArrows: 0 })
     expect(countShot(missed, shot('torso'), true, true).firstArrows).toBe(1)
   })
 
