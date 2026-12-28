@@ -1,8 +1,6 @@
 import { StyleSheet, View } from 'react-native'
 import { Icon, Text } from 'react-native-paper'
 
-import type { Archer } from '../engine/types'
-
 interface ScoreTagProps {
   name: string
   color: string
@@ -10,14 +8,14 @@ interface ScoreTagProps {
   ink: string
   score: number
   target: number
-  archer: Archer
+  // Whatever's wrong with them: an icon, and what a screen reader says
+  hurts?: { icon: string; says: string }[]
   lit: boolean
   right?: boolean
 }
 
-/** One archer's name, the rounds they've won, and where they've been hit */
-export function ScoreTag({ name, color, onColor, ink, score, target, archer, lit, right = false }: ScoreTagProps) {
-  const hurts = [archer.armHit && { icon: 'arm-flex-outline', says: 'arm hit' }, archer.legHits > 0 && { icon: 'shoe-print', says: 'leg hit' }, archer.pinned && { icon: 'pin', says: 'pinned' }].filter((hurt) => !!hurt)
+/** One player's name, the rounds they've won, and where they've been hurt */
+export function ScoreTag({ name, color, onColor, ink, score, target, hurts = [], lit, right = false }: ScoreTagProps) {
   return (
     <View style={[styles.tag, right && styles.right]} accessible accessibilityLabel={[`${name}, ${score} of ${target} rounds`, ...hurts.map(({ says }) => says)].join(', ')}>
       <View style={[styles.name, { backgroundColor: color }, !lit && styles.waiting]}>

@@ -1,14 +1,14 @@
 {
-  "name": "archeryduel",
+  "name": "stickduel",
   "version": "1.0.0",
   "private": true,
-  "description": "A turn-based stickman archery duel: read the wind, draw, and put one arrow where it counts, against the CPU or a friend.",
+  "description": "Stick figure duels: find the range and land one arrow in Archery, or charge and unhorse your rival in Joust, against the CPU or a friend.",
   "type": "commonjs",
   "main": "expo-router/entry",
   "scripts": {
     "android": "expo run:android",
     "build": "eas build",
-    "build:web": "npm run verify && WEB_BASE_URL=/archeryduel expo export -p web --output-dir web-build/archeryduel",
+    "build:web": "npm run verify && WEB_BASE_URL=/stickduel expo export -p web --output-dir web-build/stickduel",
     "client": "expo start --dev-client",
     "doctor": "expo install --fix && npx expo-doctor@latest",
     "fingerprint:compare": "eas fingerprint:compare",

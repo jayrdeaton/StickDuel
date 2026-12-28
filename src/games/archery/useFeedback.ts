@@ -3,6 +3,7 @@ import { useGatedAudioPool } from '@rific/feedback-press/audio'
 import { NotificationFeedbackType } from 'expo-haptics'
 import { useCallback, useMemo } from 'react'
 
+import { useOverFeedback } from '../shared/useOverFeedback'
 import { hits } from './engine/flight'
 import type { Shot } from './engine/types'
 
@@ -12,10 +13,8 @@ const GROUND = require('./sounds/ground.wav')
 const STONE = require('./sounds/stone.wav')
 const HIT = require('./sounds/hit.wav')
 const FALL = require('./sounds/fall.wav')
-const WIN = require('./sounds/win.wav')
-const LOSS = require('./sounds/loss.wav')
 
-/** What every part of a shot sounds and feels like. Made by scripts/generate-sounds.mjs, but for the last two, the fleet's own. */
+/** What every part of a shot sounds and feels like. Made by scripts/generate-sounds.mjs. */
 export function useFeedback() {
   const vibration = useVibration()
   const playDraw = useGatedAudioPool(DRAW, { poolSize: 1 })
@@ -24,8 +23,6 @@ export function useFeedback() {
   const playStone = useGatedAudioPool(STONE, { poolSize: 2 })
   const playHit = useGatedAudioPool(HIT, { poolSize: 2 })
   const playFall = useGatedAudioPool(FALL, { poolSize: 1 })
-  const playWin = useGatedAudioPool(WIN, { poolSize: 1 })
-  const playLoss = useGatedAudioPool(LOSS, { poolSize: 1 })
 
   const draw = useCallback(() => {
     playDraw()
@@ -52,13 +49,6 @@ export function useFeedback() {
     },
     [playGround, playStone, playHit, playFall, vibration]
   )
-  const over = useCallback(
-    (won: boolean) => {
-      if (won) playWin()
-      else playLoss()
-      vibration.notification(won ? NotificationFeedbackType.Success : NotificationFeedbackType.Error)
-    },
-    [playWin, playLoss, vibration]
-  )
+  const over = useOverFeedback()
   return useMemo(() => ({ draw, loose, land, over }), [draw, loose, land, over])
 }

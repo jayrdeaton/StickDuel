@@ -30,19 +30,19 @@ async function launch(items: Record<string, string>) {
 }
 
 // Every key saved in the root entry. Never rename one or change the prefix once the pack ships: every player would start
-// over. The shell's own, and Archery's.
-const SAVED_KEYS = ['appSettings', 'archeryAchievements', 'archeryControls', 'archeryGuide', 'archerySettings', 'haptic', 'keepAwake', 'opponent', 'profileSelection', 'profiles', 'seatColors', 'sound', 'theme']
+// over. The shell's own, Archery's and Joust's.
+const SAVED_KEYS = ['appSettings', 'archeryAchievements', 'archeryControls', 'archeryGuide', 'archerySettings', 'haptic', 'joustAchievements', 'joustControls', 'joustGuide', 'joustSettings', 'keepAwake', 'opponent', 'profileSelection', 'profiles', 'seatColors', 'sound', 'theme']
 
 describe("the pack store's storage key", () => {
   it('writes its state under its own prefix and nothing else, exactly its keys', async () => {
     const { storage } = await launch({})
-    expect(await storage.getAllKeys()).toEqual(['archeryduel:root'])
-    const saved = Object.keys(JSON.parse((await storage.getItem('archeryduel:root')) ?? '{}')).filter((key) => key !== '_persist')
+    expect(await storage.getAllKeys()).toEqual(['stickduel:root'])
+    const saved = Object.keys(JSON.parse((await storage.getItem('stickduel:root')) ?? '{}')).filter((key) => key !== '_persist')
     expect(saved.sort()).toEqual(SAVED_KEYS)
   })
 
   it('reads its state back on the next launch', async () => {
-    const { store } = await launch({ 'archeryduel:root': rootBlob({ archerySettings: { 'guest:1': { arena: 'cliff' } } }) })
+    const { store } = await launch({ 'stickduel:root': rootBlob({ archerySettings: { 'guest:1': { arena: 'cliff' } } }) })
     expect(playerSettings.select(store.getState())).toEqual({ ...DEFAULT_SETTINGS, arena: 'cliff' })
   })
 

@@ -1,12 +1,10 @@
 import { circleVsCircle } from '@tastic/physics'
-import type { Seat } from '@tastic/shell'
 
+import { otherSeat } from '../../shared/seats'
 import { groundY, hitsWall } from './arena'
 import { ARM_POWER, CANCEL_PULL, DUCK_MAX_ANGLE, FLIGHT_DT, FLIGHT_FINE_DT, FLIGHT_MAX_S, FLIGHT_SKY_DT, FULL_PULL, GRAVITY, MAX_ANGLE, MAX_SPEED, MIN_ANGLE, OPEN_SKY, OUT_X, PIN_ANGLE, TIP_RADIUS } from './constants'
 import { type Limb, limbs, poseOf, restPose } from './pose'
 import type { Aim, Archer, Duel, Outcome, Shot, Vec } from './types'
-
-export const otherSeat = (seat: Seat): Seat => (seat === 1 ? 2 : 1)
 
 /** A drag back from anywhere on the screen, as the bow it draws. Pulling the wrong way aims straight up or down, never behind.
  * In whole degrees and hundredths of the draw, as the readout shows them, so the same numbers are always the same shot. */

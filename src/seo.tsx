@@ -9,8 +9,8 @@ import { games, pack } from '@/pack'
 // HTML, and draws PageTitle, which keeps the page's title in the tab once the app has loaded (the shell's own Head
 // would set it to the app's name). Everything under the copy is the same as in every pack on games.infinitetoken.com.
 
-/** What the game is, in search results and link previews */
-export const PACK_DESCRIPTION = 'A turn-based stickman archery duel: read the wind, draw your bow, and put one arrow where it counts, against the CPU or a friend.'
+/** What the games are, in search results and link previews */
+export const PACK_DESCRIPTION = 'Stick figure duels against the CPU or a friend: find the range and land one arrow in Archery, or charge and unhorse your rival in Joust.'
 
 type Game = (typeof games)[number]
 

@@ -11,7 +11,7 @@ export type Outcome = Zone | 'pin' | 'ground' | 'wall' | 'out'
 export type ArenaKind = 'field' | 'wall' | 'hill' | 'cliff'
 export type ArenaChoice = ArenaKind | 'mixed'
 export type WindChoice = 'none' | 'breeze' | 'gale'
-export type CpuLevel = 'easy' | 'normal' | 'hard'
+export type { CpuLevel } from '../../shared/duelStats'
 
 export interface Arena {
   kind: ArenaKind

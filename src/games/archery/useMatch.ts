@@ -2,12 +2,12 @@ import type { Seat } from '@tastic/shell'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { cancelAnimation, Easing, useSharedValue, withDelay, withTiming } from 'react-native-reanimated'
 
+import { CPU_SEAT, otherSeat } from '../shared/seats'
 import { groundY } from './engine/arena'
 import { FULL_PULL } from './engine/constants'
 import { planTurn } from './engine/cpu'
 import { type DuelRules, nextTurn, shoot, startDuel, step, toggleDuck } from './engine/duel'
 import { fallFrames } from './engine/fall'
-import { otherSeat } from './engine/flight'
 import { restPose } from './engine/pose'
 import type { Aim, CpuLevel, Duel, Shot, Vec } from './engine/types'
 import { countShot, type MatchResult, noShots } from './stats'
@@ -38,7 +38,6 @@ export interface MatchEvents {
   onMatchOver: (result: MatchResult) => void
 }
 
-export const CPU_SEAT: Seat = 2
 // Long enough for the camera to have come across to it
 const CPU_LOOK_MS = 1100
 const CPU_STEP_MS = 330
@@ -146,7 +145,7 @@ export function useMatch(rules: MatchRules, paused: boolean, events: MatchEvents
         else if (match.scores[winner] < rules.target) setMatch((before) => ({ ...before, phase: 'roundOver' }))
         else {
           setMatch((before) => ({ ...before, phase: 'matchOver' }))
-          latest.current.onMatchOver({ winner, scores: match.scores, cpu: rules.cpu, shots: shots.current })
+          latest.current.onMatchOver({ winner, scores: match.scores, cpu: rules.cpu, counts: shots.current })
         }
       },
       winner ? FALL_MS : LANDED_MS

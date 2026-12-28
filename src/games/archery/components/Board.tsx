@@ -2,16 +2,18 @@ import { Canvas, Circle, DashPathEffect, Group, Line, Path, Skia, useClock, vec 
 import { memo, useEffect, useMemo, useRef } from 'react'
 import { type SharedValue, useDerivedValue, useReducedMotion, useSharedValue, withTiming } from 'react-native-reanimated'
 
+import { Hills } from '../../shared/Hills'
+import { FALL_FPS } from '../../shared/ragdoll'
+import { sceneryFor } from '../../shared/scenery'
+import { Sky } from '../../shared/Sky'
 import { type Camera, groundLine, onArcher, onArrow } from '../camera'
 import { groundY } from '../engine/arena'
-import { CANCEL_PULL } from '../engine/constants'
-import { FALL_FPS } from '../engine/fall'
+import { CANCEL_PULL, OUT_X } from '../engine/constants'
 import { aimFrom, arrowAngle, arrowAt, hits, isCancel, launch } from '../engine/flight'
 import { JOINTS, poseOf } from '../engine/pose'
 import type { Duel, Shot, StuckArrow, Vec } from '../engine/types'
-import { sceneryFor } from '../scenery'
 import { ArcherFigure, ARROW_LENGTH } from './ArcherFigure'
-import { Hills, Sky, Terrain } from './Landscape'
+import { Terrain } from './Landscape'
 
 export interface BoardProps {
   width: number
@@ -259,7 +261,7 @@ export function Board({ width, height, dark, duel, colors, aiming, pull, touch, 
   return (
     <Canvas style={{ width, height }}>
       <Sky width={width} height={height} ground={ground} scenery={scenery} />
-      <Hills width={width} height={height} ground={ground} scenery={scenery} view={view} />
+      <Hills width={width} height={height} ground={ground} scenery={scenery} view={view} reach={OUT_X} />
       {wind !== 0 && !still ? <Leaves wind={wind} width={width} height={ground} color={scenery.leaf} /> : null}
       <Group transform={camera}>
         <Terrain arena={arena} scenery={scenery} />

@@ -33,7 +33,7 @@
   "submit": {
     "production": {
       "ios": {
-        "appName": "ArcheryDuel"
+        "appName": "StickDuel"
       }
     },
     "preview": {}

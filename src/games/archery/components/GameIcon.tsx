@@ -1,7 +1,7 @@
 import type { GameIconProps } from '@tastic/shell'
 import Svg, { ClipPath, Defs, G, Rect } from 'react-native-svg'
 
-import { sceneryFor } from '../scenery'
+import { sceneryFor } from '../../shared/scenery'
 import { Stickman } from './Stickman'
 
 /** Player 1 at full draw */

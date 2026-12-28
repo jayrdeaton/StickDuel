@@ -12,11 +12,11 @@ interface GuideInput {
   wind: WindChoice
 }
 
-// Archery, the app's one game. Its id and its store keys (archerySettings, archeryControls, archeryAchievements,
+// Archery. Its id and its store keys (archerySettings, archeryControls, archeryAchievements,
 // archeryGuide) are fixed once the app ships.
 export const archery: GameDefinition = {
   id: 'archery',
-  title: 'Duel',
+  title: 'Archery',
   blurb: 'Read the wind, draw, and make one arrow count.',
   icon: GameIcon,
   seatTwo: ['cpu', 'person'],

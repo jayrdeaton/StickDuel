@@ -1,10 +1,19 @@
-# ArcheryDuel
+# StickDuel
 
-A turn-based stickman archery duel for iOS, Android and the web, against the CPU or with someone beside you. Your opponent is far out of sight: follow each arrow, change your angle and power, and find the range before they find yours. Built with Expo and Skia.
+Two stick figure duels for iOS, Android and the web, against the CPU or with someone beside you. Built with Expo and Skia.
+
+**Archery** takes turns. Your opponent is far out of sight: follow each arrow, change your angle and power, and find the range before they find yours.
 
 - Drag back anywhere and let go to shoot. A head or body shot wins the round; an arm, a leg or a foot leaves its mark.
 - Step and duck before you shoot, on a field, over a wall, across a hill or from a cliff.
-- Three CPU levels, best-of matches, stats and achievements.
+
+**Joust** is both riders at once. Charge, watch their shield, and pick your moment.
+
+- Hold your shield high, middle or low, and move it as often as you like. It stops a lance at the same height.
+- Lower your lance once a pass. If both land, the higher one wins, and a last second strike hits harder.
+- Two players share one screen, each with their own side of it.
+
+Both have three CPU levels, best-of matches, stats and achievements.
 
 ## License
 

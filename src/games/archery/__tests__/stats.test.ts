@@ -1,8 +1,10 @@
 import type { Shot } from '../engine/types'
-import { countShot, DEFAULT_STATS, type MatchResult, noShots, recordMatch } from '../stats'
+import { archeryStats, countShot, type MatchResult, noShots } from '../stats'
+
+const { recordMatch, defaultStats: DEFAULT_STATS } = archeryStats
 
 const shot = (outcome: Shot['outcome']): Shot => ({ seat: 1, aim: { angle: 0.5, power: 0.8 }, origin: { x: 0, y: -80 }, velocity: { x: 1, y: 1 }, wind: 0, duration: 1, end: { x: 240, y: -50 }, endAngle: 0.5, outcome })
-const result = (change: Partial<MatchResult> = {}): MatchResult => ({ winner: 1, scores: { 1: 3, 2: 0 }, cpu: 'hard', shots: noShots(), ...change })
+const result = (change: Partial<MatchResult> = {}): MatchResult => ({ winner: 1, scores: { 1: 3, 2: 0 }, cpu: 'hard', counts: noShots(), ...change })
 
 describe('a match, as it counts', () => {
   it('tells a hit from a miss, and measures only hits', () => {
@@ -13,9 +15,9 @@ describe('a match, as it counts', () => {
   })
 
   it("leaves out the CPU's shots", () => {
-    const shots = { ...noShots(), 2: countShot(noShots()[2], shot('arm'), false, true) }
-    expect(recordMatch(DEFAULT_STATS, result({ shots }), {}).shots).toBe(0)
-    expect(recordMatch(DEFAULT_STATS, result({ shots, cpu: null }), {}).shots).toBe(1)
+    const counts = { ...noShots(), 2: countShot(noShots()[2], shot('arm'), false, true) }
+    expect(recordMatch(DEFAULT_STATS, result({ counts }), {}).shots).toBe(0)
+    expect(recordMatch(DEFAULT_STATS, result({ counts, cpu: null }), {}).shots).toBe(1)
   })
 
   it('counts a loss to the CPU as one, at its level', () => {

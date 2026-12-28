@@ -2,12 +2,12 @@ import { Circle, Group, Path, Skia } from '@shopify/react-native-skia'
 import { useEffect } from 'react'
 import { type SharedValue, useDerivedValue, useSharedValue, withTiming } from 'react-native-reanimated'
 
+import { FALL_FPS } from '../../shared/ragdoll'
+import type { Scenery } from '../../shared/scenery'
 import { groundY } from '../engine/arena'
-import { FALL_FPS } from '../engine/fall'
 import { aimFrom } from '../engine/flight'
 import { HEAD_RADIUS, JOINTS, LIMB_WIDTH, type Pose, poseOf, REST_ANGLE } from '../engine/pose'
 import type { Archer, Arena, Vec } from '../engine/types'
-import type { Scenery } from '../scenery'
 
 export const ARROW_LENGTH = 38
 const BOW_HALF = 25

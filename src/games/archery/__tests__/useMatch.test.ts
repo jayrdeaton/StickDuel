@@ -48,7 +48,7 @@ describe('a match', () => {
     await wait(2000)
     expect(result.current.phase).toBe('matchOver')
     expect(events.onMatchOver).toHaveBeenCalledTimes(1)
-    expect(events.onMatchOver).toHaveBeenCalledWith(expect.objectContaining({ winner: 1, scores: { 1: 1, 2: 0 }, shots: expect.objectContaining({ 1: expect.objectContaining({ shots: 1, hits: 1, firstArrows: 1 }) }) }))
+    expect(events.onMatchOver).toHaveBeenCalledWith(expect.objectContaining({ winner: 1, scores: { 1: 1, 2: 0 }, counts: expect.objectContaining({ 1: expect.objectContaining({ shots: 1, hits: 1, firstArrows: 1 }) }) }))
     await act(async () => result.current.again())
     expect(result.current).toMatchObject({ phase: 'aim', scores: { 1: 0, 2: 0 }, round: 1 })
   })

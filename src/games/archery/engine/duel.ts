@@ -1,8 +1,9 @@
 import type { Seat } from '@tastic/shell'
 
+import { otherSeat } from '../../shared/seats'
 import { groundY, makeArena } from './arena'
 import { DUCK_COST, EDGE_X, NEAR_X, START_X, STEP_LENGTH, WIND_MAX } from './constants'
-import { fly, hits, otherSeat } from './flight'
+import { fly, hits } from './flight'
 import type { Aim, Archer, ArenaChoice, Duel, Shot, WindChoice } from './types'
 
 export interface DuelRules {

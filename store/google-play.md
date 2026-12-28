@@ -1,8 +1,8 @@
 # Google Play
 
-**App name:** Archery Duel
+**App name:** Stick Duel
 
-**Short description (80):** Read the wind, draw, and make one arrow count. A stickman duel with no ads.
+**Short description (80):** Stick figure archery and jousting, against the CPU or a friend. No ads.
 
 **Full description:** the App Store's in `store.config.json`, with "on iPhone and iPad" and the line about shared profiles taken out, since Android doesn't share them.
 

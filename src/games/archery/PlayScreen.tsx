@@ -1,37 +1,32 @@
-import { useAutoPaperTheme } from '@rific/auto-paper'
-import { callWorkletCallback, useKeepAwake, useWorkletCallback } from '@rific/core'
-import { broadcastDeviceUnlocks } from '@tastic/achievements'
-import { ConfirmDialog, useQuitConfirmation } from '@tastic/hud'
-import { MatchChips, safeBack, type Seat, SettingsDialog, useActiveRound, useBackBlock, useGuideCovering, useProfiles, useUnlockToasts } from '@tastic/shell'
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { AppState, Platform, StyleSheet, useWindowDimensions, View } from 'react-native'
+import { callWorkletCallback, useWorkletCallback } from '@rific/core'
+import { safeBack, type Seat, useActiveRound } from '@tastic/shell'
+import { useCallback, useEffect, useMemo } from 'react'
+import { Platform, StyleSheet, useWindowDimensions, View } from 'react-native'
 import { Gesture, GestureDetector } from 'react-native-gesture-handler'
 import { useSharedValue } from 'react-native-reanimated'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { scheduleOnRN } from 'react-native-worklets'
 
+import { Callout } from '../shared/Callout'
+import { ResultCard } from '../shared/ResultCard'
+import { ScoreTag } from '../shared/ScoreTag'
+import { CPU_SEAT } from '../shared/seats'
+import { CHIP, DuelChrome, EDGE, useDuelScreen } from '../shared/useDuelScreen'
 import { groundLine } from './camera'
 import { AimReadout } from './components/AimReadout'
 import { BoardScene } from './components/BoardScene'
-import { Callout } from './components/Callout'
 import { MoveBar } from './components/MoveBar'
-import { ResultCard } from './components/ResultCard'
-import { ScoreTag } from './components/ScoreTag'
 import { WindSign } from './components/WindSign'
 import { aimFrom, hits, isCancel } from './engine/flight'
 import type { Outcome, Vec } from './engine/types'
-import { sceneryFor } from './scenery'
 import { DEFAULT_SETTINGS, GUIDE_SECONDS, playerSettings } from './settings'
 import { archeryStats, type MatchResult } from './stats'
 import { useFeedback } from './useFeedback'
-import { CPU_SEAT, type MatchRules, useMatch } from './useMatch'
+import { type MatchRules, useMatch } from './useMatch'
 
 const SAYS: Partial<Record<Outcome, string>> = { head: 'Headshot!', torso: 'Bullseye!', arm: 'Arm Hit!', leg: 'Leg Hit!', pin: 'Pinned!', wall: 'Off the Wall' }
 // A miss this close, in world units, is worth saying so: about an archer's height
 const CLOSE = 130
-const EDGE = 8
-// The shell's corner chips, which the scores sit between
-const CHIP = 48
 const DRAWN = 0
 const LET_GO = 1
 
@@ -39,47 +34,21 @@ const LET_GO = 1
 export default function PlayScreen() {
   const { mode, settings } = useActiveRound('archery', DEFAULT_SETTINGS)
   const cpu = mode !== 'twoPlayer'
-  const { colors, dark } = useAutoPaperTheme()
+  const { paused, scenery, dark, seatColors, onSeatColors, nameOf, title, record, chrome } = useDuelScreen(cpu)
   const { width, height } = useWindowDimensions()
   const insets = useSafeAreaInsets()
   // Help and level are read as they are now; the rest is the match's own
   const { guide } = playerSettings.useSettings().settings
-  useKeepAwake('game')
-
-  const [settingsOpen, setSettingsOpen] = useState(false)
-  // Nothing's lost by carrying straight on when the app comes back: it's turns, so there's no Paused card
-  const [away, setAway] = useState(false)
-  useEffect(() => {
-    const heard = AppState.addEventListener('change', (state) => setAway(state !== 'active'))
-    return () => heard.remove()
-  }, [])
-  const covering = useGuideCovering()
-  const underWay = useRef(false)
-  const { confirmVisible, requestBack, cancelBack } = useQuitConfirmation(() => underWay.current, safeBack)
-
-  const { profiles, lastSelected } = useProfiles()
-  const profileOf = (seat: Seat) => (cpu && seat === CPU_SEAT ? undefined : profiles.find(({ id }) => id === lastSelected[seat]))
-  const nameOf = (seat: Seat) => (cpu && seat === CPU_SEAT ? 'CPU' : (profileOf(seat)?.name ?? (cpu ? 'You' : `Player ${seat}`)))
 
   const feedback = useFeedback()
   const recordMatch = archeryStats.useRecordMatch()
-  const showUnlocks = useUnlockToasts()
   const onMatchOver = (result: MatchResult) => {
     feedback.over(!cpu || result.winner !== CPU_SEAT)
-    const people: Seat[] = cpu ? [1] : [1, 2]
-    const ids: Partial<Record<Seat, string>> = {}
-    const names: Partial<Record<Seat, string>> = {}
-    for (const seat of people) {
-      const profile = profileOf(seat)
-      if (profile) [ids[seat], names[seat]] = [profile.id, profile.name]
-    }
-    const unlocked = recordMatch(result, ids)
-    showUnlocks(broadcastDeviceUnlocks(people, unlocked.profiles, unlocked.device, ids, { winners: cpu ? undefined : [result.winner] }), people, names)
+    record(result.winner, (ids) => recordMatch(result, ids))
   }
 
   const { arena, wind, target, steps, cpuDifficulty } = settings
   const rules = useMemo<MatchRules>(() => ({ arena, wind, target, steps, cpu: cpu ? cpuDifficulty : null }), [arena, wind, target, steps, cpu, cpuDifficulty])
-  const paused = settingsOpen || confirmVisible || covering || away
   const match = useMatch(rules, paused, { onLoose: feedback.loose, onLand: feedback.land, onMatchOver })
   const { duel, phase, shot, fall, scores, round, yours, cpusTurn, pull, flight, since, move, duck, fire, again } = match
   const { turn } = duel
@@ -88,10 +57,6 @@ export default function PlayScreen() {
 
   // Any arrow loosed, and no winner yet
   const begun = (round > 1 || duel.turns > 0 || phase !== 'aim') && phase !== 'matchOver'
-  useEffect(() => {
-    underWay.current = begun
-  })
-  const quit = useBackBlock(begun, requestBack)
 
   const touch = useSharedValue<Vec | null>(null)
   const drawing = useSharedValue(false)
@@ -151,11 +116,7 @@ export default function PlayScreen() {
     return () => window.removeEventListener('keydown', onKey)
   }, [yours, move, duck, shooter.ducking])
 
-  const scenery = sceneryFor(dark)
-  const seatColors = { 1: colors.primary, 2: colors.secondary }
-  const onSeatColors = { 1: colors.onPrimary, 2: colors.onSecondary }
   const line = groundLine(height)
-  const title = (seat: Seat, wins: string) => (nameOf(seat) === 'You' ? `You ${wins}!` : `${nameOf(seat)} ${wins}s!`)
 
   let call: { words: string; seat?: Seat } | null = null
   if (phase === 'landed' && shot) {
@@ -167,7 +128,11 @@ export default function PlayScreen() {
   // Whose turn it is, until they do something with it
   else if (phase === 'aim' && !cpu && duel.steps === steps && !shooter.ducking) call = { words: `${nameOf(turn)}'s Turn`, seat: turn }
 
-  const tag = (seat: Seat) => <ScoreTag name={nameOf(seat)} color={seatColors[seat]} onColor={onSeatColors[seat]} ink={scenery.ink} score={scores[seat]} target={target} archer={duel.archers[seat]} lit={turn === seat} right={seat === 2} />
+  const hurts = (seat: Seat) => {
+    const { armHit, legHits, pinned } = duel.archers[seat]
+    return [armHit && { icon: 'arm-flex-outline', says: 'arm hit' }, legHits > 0 && { icon: 'shoe-print', says: 'leg hit' }, pinned && { icon: 'pin', says: 'pinned' }].filter((hurt) => !!hurt)
+  }
+  const tag = (seat: Seat) => <ScoreTag name={nameOf(seat)} color={seatColors[seat]} onColor={onSeatColors[seat]} ink={scenery.ink} score={scores[seat]} target={target} hurts={hurts(seat)} lit={turn === seat} right={seat === 2} />
   return (
     <View style={styles.screen}>
       <GestureDetector gesture={drag}>
@@ -200,9 +165,7 @@ export default function PlayScreen() {
 
       {phase === 'matchOver' && duel.winner ? <ResultCard winner={duel.winner} title={title(duel.winner, 'Win')} scores={scores} colors={seatColors} onColors={onSeatColors} onAgain={again} onQuit={safeBack} /> : null}
 
-      <MatchChips playing={false} faceToFace={false} onBack={requestBack} onSettings={() => setSettingsOpen(true)} />
-      <SettingsDialog visible={settingsOpen} onDismiss={() => setSettingsOpen(false)} />
-      <ConfirmDialog visible={confirmVisible} title='Quit Match?' message='This match will be lost.' confirmLabel='Quit' cancelLabel='Keep Playing' icon='alert-circle-outline' destructive={false} onConfirm={quit} onCancel={cancelBack} />
+      <DuelChrome chrome={chrome} begun={begun} playing={false} />
     </View>
   )
 }

@@ -1,7 +1,8 @@
+import { otherSeat } from '../../shared/seats'
 import { groundY } from './arena'
 import { ARM_POWER, DUCK_MAX_ANGLE, GRAVITY, MAX_SPEED } from './constants'
 import { canDuck, step, stepTo, toggleDuck } from './duel'
-import { bowAt, fly, otherSeat } from './flight'
+import { bowAt, fly } from './flight'
 import { restPose } from './pose'
 import type { Aim, CpuLevel, Duel } from './types'
 
