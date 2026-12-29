@@ -5,10 +5,10 @@ The listing's text is in `store.config.json` (repo root), pushed with `eas metad
 ## Jay's steps, in order
 
 1. Play it on a phone and settle the look.
-2. `eas init`, and commit the project id and updates URL it adds to `app.json`.
-3. Release the web build and the Games-Web entry, so the listing's marketing URL works.
+2. Release 1.0.0 by tagging it as it stands, once `VERCEL_TOKEN` is in the GitHub repo's secrets: `git tag -a v1.0.0 -m 1.0.0`, then `git push --follow-tags`. A release script would raise it to the next number first. The tag deploys the web build.
+3. Release the Games-Web entry, so the listing's marketing URL works.
 4. Take the screenshots and store art (below).
-5. Build for production, and submit it to TestFlight. The first submit creates the app record: name "Stick Duel", bundle ID `com.infinitetoken.StickDuel`. If the name is taken, add what it is ("Stick Duel: Archery & Joust").
+5. Build for production, and submit it to TestFlight. The first submit creates the app record: name "Stick Duel" (`eas.json`'s `appName`), bundle ID `com.infinitetoken.StickDuel`. If the name is taken, add what it is ("Stick Duel: Archery & Joust"), in `eas.json` and in `store.config.json`'s `title`.
 6. `eas metadata:lint`, then `eas metadata:push`.
 7. Fill in everything under "Set by hand", upload the screenshots, pick the build, and Add for Review.
 

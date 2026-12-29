@@ -33,7 +33,7 @@
   "submit": {
     "production": {
       "ios": {
-        "appName": "StickDuel"
+        "appName": "Stick Duel"
       }
     },
     "preview": {}

@@ -80,4 +80,8 @@ One root blob, `stickduel:root`: the shell's slices plus `archerySettings`, `arc
 
 ## CI
 
-`.github/workflows/ci.yml` runs `npm run verify` through the shared workflow. `deploy.yml` deploys the web build to Vercel on a version tag.
+`.github/workflows/ci.yml` runs `npm run verify` through the shared workflow. `deploy.yml` deploys the web build to Vercel on a version tag, with three repo secrets (`VERCEL_TOKEN`, `VERCEL_ORG_ID`, `VERCEL_PROJECT_ID`).
+
+- **EAS:** `@jayrdeaton/StickDuel`; `app.json` has its project id and updates URL. The update channels are `eas.json`'s profiles.
+- **Vercel:** the `stickduel` project on the Infinite Token team. Git pushes never deploy (`vercel.json`), only tags.
+- **The first release is a plain `v1.0.0` tag,** since `package.json` and `app.json` already say 1.0.0 and a bump would skip it.

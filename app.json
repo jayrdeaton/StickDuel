@@ -13,7 +13,8 @@
     ],
     "updates": {
       "fallbackToCacheTimeout": 0,
-      "checkAutomatically": "ON_LOAD"
+      "checkAutomatically": "ON_LOAD",
+      "url": "https://u.expo.dev/08691d53-652b-45e3-b0f3-1b7a1d814500"
     },
     "runtimeVersion": {
       "policy": "fingerprint"
@@ -96,6 +97,9 @@
         "asyncRoutes": {
           "web": true
         }
+      },
+      "eas": {
+        "projectId": "08691d53-652b-45e3-b0f3-1b7a1d814500"
       }
     },
     "owner": "jayrdeaton"
