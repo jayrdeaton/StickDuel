@@ -50,7 +50,7 @@
     "@tastic/input": "^0.6.0",
     "@tastic/physics": "^0.3.2",
     "@tastic/profile": "^0.37.0",
-    "@tastic/shell": "^0.47.0",
+    "@tastic/shell": "^0.48.0",
     "@tastic/split-screen": "^0.7.2",
     "expo": "~58.1.5",
     "expo-asset": "~58.0.21",

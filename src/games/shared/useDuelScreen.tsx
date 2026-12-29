@@ -1,5 +1,4 @@
 import { useAutoPaperTheme } from '@rific/auto-paper'
-import { useKeepAwake } from '@rific/core'
 import { type AchievementDefinition, broadcastDeviceUnlocks } from '@tastic/achievements'
 import { ConfirmDialog, useQuitConfirmation } from '@tastic/hud'
 import { MatchChips, safeBack, type Seat, SettingsDialog, useBackBlock, useGuideCovering, useProfiles, useUnlockToasts } from '@tastic/shell'
@@ -21,7 +20,6 @@ interface Unlocks<Stats> {
 /** What every duel's play screen has round its field: who's playing, what holds the game, and recording a match */
 export function useDuelScreen(cpu: boolean) {
   const { colors, dark } = useAutoPaperTheme()
-  useKeepAwake('game')
   const [settingsOpen, setSettingsOpen] = useState(false)
   const [away, setAway] = useState(false)
   useEffect(() => {
