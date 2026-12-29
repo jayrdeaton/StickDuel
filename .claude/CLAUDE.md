@@ -76,6 +76,7 @@ One root blob, `stickduel:root`: the shell's slices plus `archerySettings`, `arc
 - The full "pass the phone" screen is gone: nothing in the game is hidden from the other player, so the turn shows as a banner in the player's color.
 - The aim guide shows only how the arrow leaves (Off, Short, Long), never the landing. Your last shot stays as a dashed line to range from.
 - Whoever lost the last round shoots first in the next.
+- **Not on the websites yet** (Jay, 2026-12-28). GitHub is fine, but don't add it to Games-Web, his other sites or the profile README, and don't push a version tag (it deploys the web build), until he says so.
 - iOS and Android ids are `com.infinitetoken.StickDuel` and `com.infinitetoken.stickduel`, as in the rest of the fleet.
 
 ## CI
