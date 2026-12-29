@@ -20,6 +20,10 @@ export const pack: PackDefinition = {
   HeroTitle,
   // Each game opens a loadout whose first button is seat 1's
   homePlayerPicker: false,
+  // Its web pages in search results and link previews.
+  seo: {
+    description: 'Stick figure duels against the CPU or a friend: find the range and land one arrow in Archery, or charge and unhorse your rival in Joust.'
+  },
   otaVersion: release.otaVersion
 }
 
